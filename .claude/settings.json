@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(/Users/carter/Programs/Dami/**)",
+      "Write(/Users/carter/Programs/Dami/**)",
+      "Edit(/Users/carter/Programs/Dami/**)",
+      "Bash(*)",
+      "WebSearch",
+      "WebFetch(domain:tailwindcss.com)",
+      "WebFetch(domain:react.dev)",
+      "WebFetch(domain:github.com)"
+    ]
+  }
+}
