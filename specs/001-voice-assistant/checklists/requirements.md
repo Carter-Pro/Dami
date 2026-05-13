@@ -31,5 +31,7 @@
 
 ## Notes
 
-- All 3 clarifications resolved (Q1: barge-in → 打断+保留上下文, Q2: v1单用户, Q3: 保留全上下文+自动摘要压缩)
+- Clarify session completed: 5 questions answered
+- New FRs added: FR-025 (offline limitation), FR-026 (wake feedback), FR-027 (history retention), FR-028 (hotword preset), FR-029 (plugin install)
+- SC-006 updated to match offline scope
 - Spec ready for `/speckit-plan`
