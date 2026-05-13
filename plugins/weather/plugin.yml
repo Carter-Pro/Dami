@@ -1,0 +1,24 @@
+name: weather
+version: "1.0.0"
+description: "查询天气信息"
+permissions:
+  - network
+config_schema:
+  api_key:
+    type: string
+    description: "天气API密钥"
+    default: ""
+  default_city:
+    type: string
+    default: "北京"
+args_schema:
+  type: object
+  properties:
+    city:
+      type: string
+      description: "城市名称"
+    period:
+      type: string
+      enum: ["today", "3day", "7day"]
+      default: "today"
+  required: ["city"]

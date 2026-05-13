@@ -1,0 +1,74 @@
+"""Voice activity detection wrapper using sherpa-onnx Silero VAD."""
+import logging
+from enum import Enum
+from typing import Any
+
+from voice_core.src.config.loader import get_config
+
+logger = logging.getLogger(__name__)
+
+
+class VADState(Enum):
+    SILENCE = "silence"
+    SPEECH = "speech"
+
+
+class VADDetector:
+    def __init__(self) -> None:
+        cfg = get_config("vad")
+        self.threshold: float = cfg.get("threshold", 0.5)
+        self.silence_timeout: float = cfg.get("silence_timeout", 2.0)
+        self.min_speech_duration_ms: int = cfg.get("min_speech_duration_ms", 500)
+        self.max_speech_duration_sec: float = cfg.get("max_speech_duration_sec", 30.0)
+        self._detector: Any = None
+        self._loaded = False
+        self._silence_frames: int = 0
+        self._speech_frames: int = 0
+        self._frames_per_second: int = 100
+
+    def load(self) -> None:
+        try:
+            import sherpa_onnx
+
+            self._detector = sherpa_onnx.VoiceActivityDetector(
+                model="models/silero-vad-onnx/silero_vad.onnx",
+                threshold=self.threshold,
+                min_speech_duration=self.min_speech_duration_ms / 1000.0,
+                min_silence_duration=self.silence_timeout,
+                window_size=512,
+            )
+            self._loaded = True
+            logger.info("vad_loaded")
+        except Exception as e:
+            logger.error("vad_load_failed", extra={"error": str(e)})
+            self._loaded = False
+
+    @property
+    def is_loaded(self) -> bool:
+        return self._loaded
+
+    def process(self, samples: list[float]) -> VADState:
+        if not self._loaded:
+            return VADState.SILENCE
+        try:
+            self._detector.accept_waveform(samples)
+            if self._detector.is_speech():
+                self._speech_frames += 1
+                self._silence_frames = 0
+                return VADState.SPEECH
+            else:
+                self._silence_frames += 1
+                self._speech_frames = 0
+                return VADState.SILENCE
+        except Exception:
+            return VADState.SILENCE
+
+    def is_speech_timeout(self) -> bool:
+        return self._silence_frames >= (self.silence_timeout * self._frames_per_second)
+
+    def is_max_duration(self) -> bool:
+        return self._speech_frames >= (self.max_speech_duration_sec * self._frames_per_second)
+
+    def reset(self) -> None:
+        self._silence_frames = 0
+        self._speech_frames = 0
