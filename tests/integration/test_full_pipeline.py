@@ -5,7 +5,7 @@ import pytest
 def test_kws_detects_wake_word():
     from voice_core.src.kws.spotter import KeywordSpotter
     kws = KeywordSpotter()
-    assert kws.wake_word == "你好助手"
+    assert kws.wake_word == "大米大米"
     assert not kws.is_loaded
 
 

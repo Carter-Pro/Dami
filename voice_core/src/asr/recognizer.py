@@ -53,7 +53,7 @@ class StreamingASR:
         if not self._loaded or not self._stream:
             return ""
         try:
-            self._stream.accept_waveform(sample_rate=self.sample_rate, samples=samples)
+            self._stream.accept_waveform(sample_rate=self.sample_rate, waveform=samples)
             while self._recognizer.is_ready(self._stream):
                 self._recognizer.decode_stream(self._stream)
             self._intermediate_text = self._recognizer.get_result(self._stream).text

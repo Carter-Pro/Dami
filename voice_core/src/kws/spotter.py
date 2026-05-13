@@ -13,7 +13,7 @@ MODEL_BASE = Path.home() / ".voice_assistant" / "models" / "sherpa-onnx"
 class KeywordSpotter:
     def __init__(self) -> None:
         cfg = get_config("kws")
-        self.wake_word: str = cfg.get("wake_word", "你好助手")
+        self.wake_word: str = cfg.get("wake_word", "大米大米")
         self.confidence_threshold: float = cfg.get("confidence_threshold", 0.5)
         self._spotter: Any = None
         self._stream: Any = None
@@ -48,7 +48,7 @@ class KeywordSpotter:
         if not self._loaded or not self._stream:
             return False, 0.0
         try:
-            self._stream.accept_waveform(samples)
+            self._stream.accept_waveform(sample_rate=16000, waveform=samples)
             while self._spotter.is_ready(self._stream):
                 self._spotter.decode_stream(self._stream)
             result = self._spotter.get_result(self._stream)

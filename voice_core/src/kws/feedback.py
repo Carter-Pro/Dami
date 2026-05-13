@@ -1,6 +1,6 @@
 """Wake feedback player: TTS custom text or system chime per FR-026."""
 import logging
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from voice_core.src.config.system_config import get as config_get
 

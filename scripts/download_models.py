@@ -127,18 +127,22 @@ def download_kws() -> None:
     # Generate keywords.txt using text2token (phone+ppinyin requires sentencepiece+pypinyin)
     try:
         from sherpa_onnx import text2token
-        result = text2token(
-            texts=["你好助手"],
-            tokens=str(dest / "tokens.txt"),
-            tokens_type="phone+ppinyin",
-            lexicon=str(dest / "en.phone"),
-        )
-        if result and result[0]:
-            line = " ".join(result[0]) + " @你好助手\n"
-            (dest / "keywords.txt").write_text(line)
-            print("    generated: keywords.txt")
+        wake_words = ["大米大米", "你好助手", "小助手小助手"]
+        lines = []
+        for word in wake_words:
+            r = text2token(
+                texts=[word],
+                tokens=str(dest / "tokens.txt"),
+                tokens_type="phone+ppinyin",
+                lexicon=str(dest / "en.phone"),
+            )
+            if r and r[0]:
+                lines.append(" ".join(r[0]) + f" @{word}")
+        if lines:
+            (dest / "keywords.txt").write_text("\n".join(lines) + "\n")
+            print(f"    generated: keywords.txt ({len(lines)} keywords)")
     except ImportError:
-        (dest / "keywords.txt").write_text("n ǐ h ǎo zh ù sh ǒu @你好助手\n")
+        (dest / "keywords.txt").write_text("d à m ǐ d à m ǐ @大米大米\nn ǐ h ǎo zh ù sh ǒu @你好助手\n")
         print("    wrote fallback: keywords.txt")
     print("[kws] Done")
 

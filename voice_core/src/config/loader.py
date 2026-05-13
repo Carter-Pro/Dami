@@ -16,7 +16,7 @@ DEFAULTS: dict[str, dict[str, Any]] = {
         "chunk_size": 512,
     },
     "kws": {
-        "wake_word": "你好助手",
+        "wake_word": "大米大米",
         "confidence_threshold": 0.5,
         "model_path": "",
     },
