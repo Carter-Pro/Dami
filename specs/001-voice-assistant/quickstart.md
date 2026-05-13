@@ -24,7 +24,7 @@ pip install sherpa-onnx httpx aiosqlite pyyaml cryptography keyring jieba openai
 
 # 4. Download models (~2.5GB total)
 #    - Zipformer bilingual ASR: ~350MB
-#    - WenetSpeech KWS: ~50MB
+#    - Zipformer zh-en bilingual KWS: ~33MB
 #    - Silero VAD: ~600KB
 #    - Matcha-TTS zh-baker: ~120MB
 #    - Qwen2.5-3B Q4_K_M GGUF: ~1.93GB
