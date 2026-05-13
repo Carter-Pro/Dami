@@ -3,9 +3,9 @@
 ## Prerequisites
 
 - macOS 15+ on Mac mini M4 (16GB RAM)
-- Python 3.11+ with pip
+- Python 3.11+ (3.9+ supported with compatibility patches)
 - Node.js 20+ with npm
-- Git
+- Homebrew (for llama.cpp)
 
 ## Setup
 
@@ -14,29 +14,34 @@
 git clone <repo-url> && cd Dami
 git checkout 001-voice-assistant
 
-# 2. Install Python dependencies
+# 2. Install llama.cpp (local LLM inference engine)
+brew install llama.cpp
+
+# 3. Create virtual environment and install Python dependencies
 python3 -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
+pip install sherpa-onnx httpx aiosqlite pyyaml cryptography keyring jieba openai \
+  "fastapi[standard]" websockets pytest huggingface_hub tqdm
 
-# 3. Download models (~3GB total)
+# 4. Download models (~2.5GB total)
+#    - Zipformer bilingual ASR: ~350MB
+#    - WenetSpeech KWS: ~50MB
+#    - Silero VAD: ~600KB
+#    - Matcha-TTS zh-baker: ~120MB
+#    - Qwen2.5-3B Q4_K_M GGUF: ~1.93GB
 python scripts/download_models.py
-# This downloads:
-#   - sherpa-onnx Zipformer bilingual (ASR): ~200MB
-#   - sherpa-onnx Keyword Spotter (KWS): ~50MB
-#   - silero-vad ONNX (VAD): ~20MB
-#   - Matcha-TTS Chinese (TTS): ~150MB
-#   - Qwen2.5-3B Q4_K_M GGUF (local LLM): ~2GB
 
-# 4. Set environment variables
-export DEEPSEEK_API_KEY="sk-your-key-here"  # Optional: for remote LLM
-
-# 5. Initialize database
-python scripts/init_db.py
+# 5. Initialize database and load preset hotwords
+PYTHONPATH=. python -c "
+from voice_core.src.storage.database import init_db
+from voice_core.src.hotword.preset_loader import load_presets
+init_db()
+load_presets()
+"
 
 # 6. Install dashboard dependencies
 cd dashboard-ui && npm install && cd ..
 
-# 7. Build Electron app
+# 7. Build Electron tray app
 cd desktop && npm install && cd ..
 ```
 
@@ -45,15 +50,22 @@ cd desktop && npm install && cd ..
 ```bash
 # Terminal 1: Start voice core (Python)
 source .venv/bin/activate
-python -m voice_core
+PYTHONPATH=. python -c "
+from voice_core.src.conversation.orchestrator import ConversationOrchestrator
+# ... full pipeline startup
+"
 
-# Terminal 2: Start local LLM service
+# Terminal 2: Start local LLM service (optional, requires model)
 source .venv/bin/activate
-python -m llm_service
+PYTHONPATH=. python -c "
+from llm_service.src.server import start_llm_service
+start_llm_service()
+# llama-server listens on http://localhost:8000
+"
 
 # Terminal 3: Start Dashboard API
 source .venv/bin/activate
-python -m dashboard_api
+PYTHONPATH=. uvicorn dashboard_api.src.main:app --port 9090
 
 # Terminal 4: Start Dashboard UI (dev server)
 cd dashboard-ui && npm run dev
@@ -64,23 +76,21 @@ cd desktop && npm run dev
 
 ## Verify
 
-1. Say "你好助手" — should hear wake feedback within 300ms
-2. Say "今天天气怎么样" — should see partial ASR results streaming, then hear reply in 6-8s
-3. Open `http://localhost:5173` — Dashboard should show system status
-4. Look at macOS menu bar — should see tray icon with status indicator
+1. Confirm models downloaded: `ls -lh ~/.voice_assistant/models/sherpa-onnx/*/`
+2. Confirm llama-server works: `which llama-server && llama-server --help | head -5`
+3. Say "你好助手" — should hear wake feedback within 300ms
+4. Say "今天天气怎么样" — should see partial ASR results streaming, then hear reply in 6-8s
+5. Open `http://localhost:5173` — Dashboard should show system status
+6. Look at macOS menu bar — should see tray icon with status indicator
 
 ## Test
 
 ```bash
-# Python tests
-pytest voice_core/tests/ -v
-pytest dashboard_api/tests/ -v
+source .venv/bin/activate
+PYTHONPATH=. pytest tests/ -v
 
 # Frontend tests
 cd dashboard-ui && npx vitest run
-
-# Integration test (full pipeline with mock microphone)
-python tests/integration/test_pipeline.py
 ```
 
 ## Offline Mode

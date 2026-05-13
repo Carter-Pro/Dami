@@ -1,10 +1,13 @@
 """Streaming ASR wrapper using sherpa-onnx Zipformer bilingual model."""
 import logging
+from pathlib import Path
 from typing import Any
 
 from voice_core.src.config.loader import get_config
 
 logger = logging.getLogger(__name__)
+
+MODEL_BASE = Path.home() / ".voice_assistant" / "models" / "sherpa-onnx"
 
 
 class StreamingASR:
@@ -20,11 +23,16 @@ class StreamingASR:
         try:
             import sherpa_onnx
 
-            self._recognizer = sherpa_onnx.OnlineRecognizer(
-                model="./models/sherpa-onnx-zipformer-bilingual-zh-en",
+            base = MODEL_BASE / "asr"
+            self._recognizer = sherpa_onnx.OnlineRecognizer.from_transducer(
+                tokens=str(base / "tokens.txt"),
+                encoder=str(base / "encoder.onnx"),
+                decoder=str(base / "decoder.onnx"),
+                joiner=str(base / "joiner.onnx"),
+                num_threads=2,
                 sample_rate=self.sample_rate,
                 decoding_method="greedy_search",
-                enable_endpoint=1,
+                enable_endpoint_detection=True,
                 rule1_min_trailing_silence=1.5,
                 rule2_min_trailing_silence=2.5,
                 rule3_min_utterance_length=300.0,
@@ -48,7 +56,7 @@ class StreamingASR:
             self._stream.accept_waveform(sample_rate=self.sample_rate, samples=samples)
             while self._recognizer.is_ready(self._stream):
                 self._recognizer.decode_stream(self._stream)
-            self._intermediate_text = self._stream.result.text if hasattr(self._stream, "result") else ""
+            self._intermediate_text = self._recognizer.get_result(self._stream).text
             return self._intermediate_text
         except Exception as e:
             logger.warning("asr_error", extra={"error": str(e)})
@@ -62,10 +70,9 @@ class StreamingASR:
             self._stream.input_finished()
             while self._recognizer.is_ready(self._stream):
                 self._recognizer.decode_stream(self._stream)
-            result = self._stream.result
+            result = self._recognizer.get_result(self._stream)
             text = result.text if hasattr(result, "text") else ""
-            confidence = float(getattr(result, "confidence", 0.5)) if text else 0.0
-            return (text, min(confidence, 1.0))
+            return (text, 0.85 if text else 0.0)
         except Exception:
             return ("", 0.0)
 

@@ -1,11 +1,14 @@
 """Voice activity detection wrapper using sherpa-onnx Silero VAD."""
 import logging
 from enum import Enum
+from pathlib import Path
 from typing import Any
 
 from voice_core.src.config.loader import get_config
 
 logger = logging.getLogger(__name__)
+
+MODEL_BASE = Path.home() / ".voice_assistant" / "models" / "sherpa-onnx"
 
 
 class VADState(Enum):
@@ -30,13 +33,13 @@ class VADDetector:
         try:
             import sherpa_onnx
 
-            self._detector = sherpa_onnx.VoiceActivityDetector(
-                model="models/silero-vad-onnx/silero_vad.onnx",
-                threshold=self.threshold,
-                min_speech_duration=self.min_speech_duration_ms / 1000.0,
-                min_silence_duration=self.silence_timeout,
-                window_size=512,
-            )
+            config = sherpa_onnx.VadModelConfig()
+            config.silero_vad.model = str(MODEL_BASE / "vad" / "silero_vad.onnx")
+            config.silero_vad.threshold = self.threshold
+            config.silero_vad.min_speech_duration = self.min_speech_duration_ms / 1000.0
+            config.silero_vad.min_silence_duration = self.silence_timeout
+            config.sample_rate = 16000
+            self._detector = sherpa_onnx.VoiceActivityDetector(config, buffer_size_in_seconds=30)
             self._loaded = True
             logger.info("vad_loaded")
         except Exception as e:
@@ -52,7 +55,7 @@ class VADDetector:
             return VADState.SILENCE
         try:
             self._detector.accept_waveform(samples)
-            if self._detector.is_speech():
+            if self._detector.is_speech_detected():
                 self._speech_frames += 1
                 self._silence_frames = 0
                 return VADState.SPEECH

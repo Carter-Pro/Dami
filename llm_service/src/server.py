@@ -1,15 +1,17 @@
 """llama.cpp HTTP server wrapper for local LLM inference."""
 import logging
 import subprocess
-import sys
 import time
+from pathlib import Path
 
 logger = logging.getLogger(__name__)
+
+DEFAULT_MODEL = str(Path.home() / ".voice_assistant" / "models" / "llm" / "qwen2.5-3b-q4_k_m.gguf")
 
 
 def start_llm_service(model_path: str = "", host: str = "localhost", port: int = 8000) -> subprocess.Popen | None:
     """Start llama-server as subprocess. Returns Popen handle or None."""
-    path = model_path or "models/qwen2.5-3b-q4_k_m.gguf"
+    path = model_path or DEFAULT_MODEL
     try:
         proc = subprocess.Popen(
             [

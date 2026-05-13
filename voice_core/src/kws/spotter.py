@@ -1,10 +1,13 @@
-"""Keyword spotting wrapper using sherpa-onnx KWS model."""
+"""Keyword spotting wrapper using sherpa-onnx KWS model (streaming API)."""
 import logging
+from pathlib import Path
 from typing import Any
 
 from voice_core.src.config.loader import get_config
 
 logger = logging.getLogger(__name__)
+
+MODEL_BASE = Path.home() / ".voice_assistant" / "models" / "sherpa-onnx"
 
 
 class KeywordSpotter:
@@ -13,6 +16,7 @@ class KeywordSpotter:
         self.wake_word: str = cfg.get("wake_word", "你好助手")
         self.confidence_threshold: float = cfg.get("confidence_threshold", 0.5)
         self._spotter: Any = None
+        self._stream: Any = None
         self._loaded = False
 
     def load(self) -> None:
@@ -20,13 +24,16 @@ class KeywordSpotter:
             import sherpa_onnx
 
             cfg = get_config("kws")
-            model_path = cfg.get("model_path", "")
+            base = Path(cfg.get("model_dir", str(MODEL_BASE / "kws")))
             self._spotter = sherpa_onnx.KeywordSpotter(
-                model=model_path or "models/sherpa-onnx-keyword-spotting-zh/model.onnx",
-                tokens=model_path.replace("model.onnx", "tokens.txt") if model_path else "",
-                keywords_file=model_path.replace("model.onnx", "keywords.txt") if model_path else "",
+                tokens=str(base / "tokens.txt"),
+                encoder=str(base / "encoder.onnx"),
+                decoder=str(base / "decoder.onnx"),
+                joiner=str(base / "joiner.onnx"),
+                keywords_file=str(base / "keywords.txt"),
                 num_threads=2,
             )
+            self._stream = self._spotter.create_stream()
             self._loaded = True
             logger.info("kws_loaded", extra={"wake_word": self.wake_word})
         except Exception as e:
@@ -38,13 +45,19 @@ class KeywordSpotter:
         return self._loaded
 
     def detect(self, samples: list[float]) -> tuple[bool, float]:
-        if not self._loaded:
+        if not self._loaded or not self._stream:
             return False, 0.0
         try:
-            result = self._spotter.run(samples)
-            if result and len(result) > 0:
-                confidence = float(result[0].score) if hasattr(result[0], "score") else 1.0
-                return confidence >= self.confidence_threshold, confidence
+            self._stream.accept_waveform(samples)
+            while self._spotter.is_ready(self._stream):
+                self._spotter.decode_stream(self._stream)
+            result = self._spotter.get_result(self._stream)
+            if result and hasattr(result, "keyword") and result.keyword:
+                return True, 1.0
         except Exception as e:
             logger.warning("kws_detect_error", extra={"error": str(e)})
         return False, 0.0
+
+    def reset(self) -> None:
+        if self._spotter:
+            self._stream = self._spotter.create_stream()

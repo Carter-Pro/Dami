@@ -1,11 +1,13 @@
 """Streaming TTS wrapper using sherpa-onnx Matcha-TTS model."""
 import logging
-from collections.abc import Generator
+from pathlib import Path
 from typing import Any
 
 from voice_core.src.config.loader import get_config
 
 logger = logging.getLogger(__name__)
+
+MODEL_BASE = Path.home() / ".voice_assistant" / "models" / "sherpa-onnx"
 
 
 class StreamingTTS:
@@ -20,14 +22,14 @@ class StreamingTTS:
         try:
             import sherpa_onnx
 
-            self._tts = sherpa_onnx.OfflineTts(
-                model="./models/matcha-tts-zh/model.onnx",
-                tokens="./models/matcha-tts-zh/tokens.txt",
-                lexicon="./models/matcha-tts-zh/lexicon.txt",
-                num_threads=2,
-                sample_rate=self.sample_rate,
-                speed=1.0,
-            )
+            base = MODEL_BASE / "tts"
+            tts_config = sherpa_onnx.OfflineTtsConfig()
+            tts_config.model.matcha.acoustic_model = str(base / "model.onnx")
+            tts_config.model.matcha.vocoder = str(base / "vocoder.onnx")
+            tts_config.model.matcha.tokens = str(base / "tokens.txt")
+            tts_config.model.matcha.lexicon = str(base / "lexicon.txt")
+            tts_config.model.num_threads = 2
+            self._tts = sherpa_onnx.OfflineTts(tts_config)
             self._loaded = True
             logger.info("tts_loaded", extra={"voice": self.voice_style})
         except Exception as e:
@@ -44,13 +46,14 @@ class StreamingTTS:
             return []
         try:
             audio = self._tts.generate(text, sid=0, speed=1.0)
-            sample_count = len(audio.samples)
+            samples = audio.samples
+            sample_count = len(samples)
             chunk_size = 2048
             chunks = []
+            import numpy as np
             for i in range(0, sample_count, chunk_size):
                 end = min(i + chunk_size, sample_count)
-                chunk = audio.samples[i:end]
-                import numpy as np
+                chunk = samples[i:end]
                 chunks.append(np.array(chunk, dtype=np.float32).tobytes())
             return chunks
         except Exception as e:

@@ -1,17 +1,20 @@
 """Process lifecycle management: start/stop/monitor llm-service subprocess."""
 import logging
 import subprocess
+from pathlib import Path
 
 logger = logging.getLogger(__name__)
 
 _llm_process: subprocess.Popen | None = None
+
+DEFAULT_MODEL = str(Path.home() / ".voice_assistant" / "models" / "llm" / "qwen2.5-3b-q4_k_m.gguf")
 
 
 def start_llm(model_path: str = "", host: str = "localhost", port: int = 8000) -> bool:
     global _llm_process
     try:
         _llm_process = subprocess.Popen(
-            ["llama-server", "-m", model_path or "models/qwen2.5-3b-q4_k_m.gguf",
+            ["llama-server", "-m", model_path or DEFAULT_MODEL,
              "--host", host, "--port", str(port), "-ngl", "99", "-c", "4096"],
             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
         )
