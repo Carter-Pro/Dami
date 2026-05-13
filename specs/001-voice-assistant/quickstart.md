@@ -73,8 +73,8 @@ cd desktop && npm run dev
 
 ```bash
 # Python tests
-pytest voice-core/tests/ -v
-pytest dashboard-api/tests/ -v
+pytest voice_core/tests/ -v
+pytest dashboard_api/tests/ -v
 
 # Frontend tests
 cd dashboard-ui && npx vitest run

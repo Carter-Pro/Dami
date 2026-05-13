@@ -1,3 +1,4 @@
+from __future__ import annotations
 """Dashboard hotword routes."""
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel

@@ -1,6 +1,6 @@
 # Dashboard API Contract
 
-**Service**: dashboard-api
+**Service**: dashboard_api
 **Protocol**: REST + WebSocket (JSON)
 **Base URL**: `http://localhost:9090/api`
 

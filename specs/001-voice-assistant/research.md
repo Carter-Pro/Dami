@@ -31,7 +31,7 @@
 
 **Rationale**:
 - llama-server provides OpenAI-compatible `/v1/chat/completions` endpoint
-- Subprocess isolation: crash doesn't take down voice-core
+- Subprocess isolation: crash doesn't take down voice_core
 - Qwen2.5-3B is the best Chinese-optimized model under 3B params
 - Q4_K_M quantization balances quality (~4.5 perplexity) with 2-2.5GB memory
 - M4 Neural Engine acceleration via Metal (llama.cpp supports MPS backend)
@@ -115,7 +115,7 @@ config:
 **Key dependencies**:
 - `electron` (with `--tray` mode)
 - `menubar` package (simplifies tray-only Electron apps)
-- IPC to voice-core via HTTP (localhost) for status updates
+- IPC to voice_core via HTTP (localhost) for status updates
 
 ## 7. Database & Storage
 

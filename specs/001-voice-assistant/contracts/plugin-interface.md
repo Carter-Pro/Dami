@@ -36,7 +36,7 @@ args_schema:                     # JSON Schema for function arguments
 
 ## Execution Contract
 
-**Caller (voice-core)**:
+**Caller (voice_core)**:
 ```python
 result = subprocess.run(
     ["python3", f"plugins/{plugin_name}/run.py"],
@@ -90,7 +90,7 @@ if __name__ == "__main__":
 |-----------|---------|--------|
 | network | Socket connections to any host | None |
 | filesystem | Read/write within `plugins/{name}/` | Read/write outside plugin dir |
-| audio | Access audio devices via voice-core API | Direct device access |
+| audio | Access audio devices via voice_core API | Direct device access |
 | (none) | stdin/stdout only | Network, filesystem, subprocess |
 
 Voice-core enforces permissions before execution. Plugins requesting unapproved permissions are rejected with voice prompt "没有权限调用此功能".

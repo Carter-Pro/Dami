@@ -1,3 +1,4 @@
+from __future__ import annotations
 """Multi-dimension confidence scorer: ASR 30% + Hotword 30% + LM 20% + Audio 20%."""
 from voice_core.src.config.loader import get_config
 from voice_core.src.scoring.asr_confidence import extract_asr_confidence

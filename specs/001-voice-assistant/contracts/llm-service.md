@@ -1,6 +1,6 @@
 # LLM Service IPC Contract
 
-**Service**: llm-service (llama.cpp HTTP server)
+**Service**: llm_service (llama.cpp HTTP server)
 **Protocol**: OpenAI-compatible REST API
 **Base URL**: `http://localhost:8000/v1`
 
@@ -51,6 +51,6 @@ GET /health
 
 ## Error Handling
 
-- Connection refused → llm-service process not started → voice-core logs error, skips local correction
+- Connection refused → llm_service process not started → voice_core logs error, skips local correction
 - Timeout (>1000ms) → correction skipped, confidence score uses ASR + hotword only
-- Model OOM → llm-service crashes → voice-core detects via health check, restarts process
+- Model OOM → llm_service crashes → voice_core detects via health check, restarts process

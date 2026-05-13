@@ -1,3 +1,4 @@
+from __future__ import annotations
 """SystemConfig accessor for global parameter key-value store."""
 from voice_core.src.storage.database import get_db
 

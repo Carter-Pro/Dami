@@ -60,7 +60,7 @@ specs/001-voice-assistant/
 
 ```text
 # Voice processing core (Python)
-voice-core/
+voice_core/
 ├── src/
 │   ├── audio/           # Audio I/O, device management
 │   ├── kws/             # Keyword spotting wrapper (sherpa-onnx)
@@ -78,13 +78,13 @@ voice-core/
     └── integration/
 
 # Local LLM service (subprocess)
-llm-service/
+llm_service/
 ├── src/
 │   └── server.py        # llama.cpp HTTP API wrapper
 └── models/              # .gitignored - GGUF model files
 
 # Web Dashboard backend
-dashboard-api/
+dashboard_api/
 ├── src/
 │   ├── routes/          # REST endpoints
 │   ├── websocket/       # Real-time status push
@@ -114,7 +114,7 @@ shared/
 └── constants/           # Shared constants
 ```
 
-**Structure Decision**: Multi-package monorepo — voice-core and llm-service are Python, dashboard-api is Python (FastAPI), dashboard-ui is React, desktop is Electron. Each package has its own tests. `shared/` holds cross-package types and constants for the TypeScript side.
+**Structure Decision**: Multi-package monorepo — voice_core and llm_service are Python, dashboard_api is Python (FastAPI), dashboard-ui is React, desktop is Electron. Each package has its own tests. `shared/` holds cross-package types and constants for the TypeScript side.
 
 ## Complexity Tracking
 

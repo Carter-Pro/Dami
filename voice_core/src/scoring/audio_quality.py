@@ -1,3 +1,4 @@
+from __future__ import annotations
 """Audio quality estimation: SNR, noise level, clipping detection."""
 import math
 from enum import Enum

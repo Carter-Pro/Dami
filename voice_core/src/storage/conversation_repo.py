@@ -1,3 +1,4 @@
+from __future__ import annotations
 """Conversation storage repository with auto-cleanup."""
 import uuid
 from datetime import datetime, timedelta, timezone

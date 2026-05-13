@@ -1,3 +1,4 @@
+from __future__ import annotations
 """Hotword storage repository with LRU eviction and preset import."""
 from datetime import datetime, timezone
 from typing import Any

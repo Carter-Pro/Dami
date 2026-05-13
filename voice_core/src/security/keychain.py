@@ -1,3 +1,4 @@
+from __future__ import annotations
 """API key encryption via macOS keychain."""
 import logging
 
