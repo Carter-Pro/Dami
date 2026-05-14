@@ -51,9 +51,15 @@ class VADDetector:
     def is_loaded(self) -> bool:
         return self._loaded
 
+    _vad_count = 0
+    _last_logged_state = None
+
     def process(self, samples: list[float]) -> VADState:
         if not self._loaded:
+            if VADDetector._vad_count == 0:
+                print(f"[DEBUG] VAD.process: not loaded!")
             return VADState.SILENCE
+        VADDetector._vad_count += 1
         try:
             self._detector.accept_waveform(samples)
             if self._detector.is_speech_detected():

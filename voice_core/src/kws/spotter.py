@@ -50,6 +50,8 @@ class KeywordSpotter:
     def is_loaded(self) -> bool:
         return self._loaded
 
+    _detect_count = 0
+
     def detect(self, samples: list[float], sample_rate: int = 16000) -> tuple[bool, float]:
         """Feed audio chunk to streaming KWS. Returns (detected, confidence).
 
@@ -57,8 +59,15 @@ class KeywordSpotter:
         audio stream; get_result returns non-empty when a keyword is spotted.
         """
         if not self._loaded or not self._stream:
+            if KeywordSpotter._detect_count == 0:
+                print(f"[DEBUG] KWS.detect: not loaded! _loaded={self._loaded} _stream={self._stream is not None}")
             return False, 0.0
+        KeywordSpotter._detect_count += 1
         import numpy as np
+
+        if KeywordSpotter._detect_count % 100 == 0:
+            peak = max(abs(s) for s in samples) if samples else 0
+            print(f"[DEBUG] KWS.detect#{KeywordSpotter._detect_count} peak={peak:.4f}")
 
         try:
             arr = np.array(samples, dtype=np.float32)
