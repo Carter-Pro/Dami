@@ -22,7 +22,8 @@ def get_secret(key: str) -> str | None:
     try:
         import keyring
         return keyring.get_password(SERVICE_NAME, key)
-    except Exception:
+    except Exception as e:
+        logger.warning("keychain_get_failed", extra={"error": str(e)})
         return None
 
 
@@ -31,5 +32,6 @@ def delete_secret(key: str) -> bool:
         import keyring
         keyring.delete_password(SERVICE_NAME, key)
         return True
-    except Exception:
+    except Exception as e:
+        logger.warning("keychain_delete_failed", extra={"error": str(e)})
         return False

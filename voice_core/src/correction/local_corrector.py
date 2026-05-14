@@ -33,6 +33,6 @@ def correct_local(
         if resp.status_code == 200:
             corrected = resp.json()["choices"][0]["message"]["content"].strip()
             return corrected, 0.85
-    except Exception:
-        logger.warning("local_correction_unavailable")
+    except Exception as e:
+        logger.warning("local_correction_failed", extra={"error": str(e)})
     return asr_text, 0.0

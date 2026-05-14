@@ -25,7 +25,8 @@ async def broadcast(event: str, data: dict) -> None:
     for ws in _connected:
         try:
             await ws.send_text(msg)
-        except Exception:
+        except Exception as e:
+            logger.warning("ws_send_failed", extra={"error": str(e)})
             dead.append(ws)
     for ws in dead:
         await unregister(ws)

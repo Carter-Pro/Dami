@@ -36,5 +36,5 @@ def play_wake_feedback(tts: "StreamingTTS | None" = None, audio_output: Any = No
             chime = (0.5 * np.sin(2 * math.pi * freq * t)).astype(np.float32)
             audio_output.write(chime.tobytes())
             logger.info("wake_feedback_chime")
-        except Exception:
-            logger.warning("wake_feedback_failed")
+        except Exception as e:
+            logger.warning("wake_feedback_failed", extra={"error": str(e)})

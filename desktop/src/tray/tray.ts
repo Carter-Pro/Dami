@@ -1,5 +1,4 @@
-import { Tray, Menu, nativeImage } from 'electron'
-import path from 'path'
+import { Tray, Menu, nativeImage, shell } from 'electron'
 
 let tray: Tray | null = null
 
@@ -28,7 +27,7 @@ function updateMenu(state: string) {
   const contextMenu = Menu.buildFromTemplate([
     { label: `状态: ${state}`, enabled: false },
     { type: 'separator' },
-    { label: '打开 Dashboard', click: () => { require('electron').shell.openExternal('http://localhost:5173') } },
+    { label: '打开 Dashboard', click: () => { shell.openExternal('http://localhost:5173') } },
     { type: 'separator' },
     { label: '退出语音助手', role: 'quit' },
   ])

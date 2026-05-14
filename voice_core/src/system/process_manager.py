@@ -40,3 +40,14 @@ def stop_llm() -> None:
 
 def is_llm_running() -> bool:
     return _llm_process is not None and _llm_process.poll() is None
+
+
+def check_health(host: str = "localhost", port: int = 8000) -> bool:
+    """Check if the local LLM service is responsive."""
+    try:
+        import httpx
+        resp = httpx.get(f"http://{host}:{port}/health", timeout=2.0)
+        return resp.status_code == 200
+    except Exception as e:
+        logger.debug("llm_health_check_failed", extra={"error": str(e)})
+        return False

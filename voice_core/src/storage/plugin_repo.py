@@ -1,9 +1,12 @@
 from __future__ import annotations
 """Plugin storage repository for CRUD and toggle operations."""
 import json
+import logging
 from typing import Any
 
 from voice_core.src.storage.database import get_db
+
+logger = logging.getLogger(__name__)
 
 
 def register_plugin(name: str, version: str, description: str, permissions: list[str]) -> bool:
@@ -15,7 +18,8 @@ def register_plugin(name: str, version: str, description: str, permissions: list
         )
         db.commit()
         return True
-    except Exception:
+    except Exception as e:
+        logger.warning("plugin_registration_failed", extra={"error": str(e)})
         return False
 
 

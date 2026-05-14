@@ -27,6 +27,6 @@ def compute_lm_reasonability(text: str, llm_service_url: str = "http://localhost
         if resp.status_code == 200:
             content = resp.json()["choices"][0]["message"]["content"].strip()
             return max(0.0, min(float(content), 1.0))
-    except Exception:
-        logger.warning("lm_reasonability_unavailable")
+    except Exception as e:
+        logger.warning("lm_reasonability_failed", extra={"error": str(e)})
     return 0.75

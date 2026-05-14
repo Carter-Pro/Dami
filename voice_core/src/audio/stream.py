@@ -1,7 +1,10 @@
 """Raw audio I/O stream: read PCM 16kHz mono int16, write PCM 22050Hz mono float32."""
 import logging
+import struct
 from collections.abc import Generator
 from typing import Any
+
+import numpy as np
 
 logger = logging.getLogger(__name__)
 
@@ -27,11 +30,9 @@ class AudioInputStream:
                 blocksize=self.chunk_size,
             )
             self._stream.start()
-            print(f"[DEBUG] AudioInputStream opened: device={self.device_index} sr={self.sample_rate}")
-            logger.info("audio_input_opened", extra={"device": self.device_index, "sr": self.sample_rate})
+            logger.debug("audio_input_opened", extra={"device": self.device_index, "sr": self.sample_rate})
         except Exception as e:
-            print(f"[DEBUG] AudioInputStream FAILED: {e}")
-            logger.warning("sounddevice_unavailable", extra={"device": self.device_index})
+            logger.warning("audio_input_open_failed", extra={"device": self.device_index, "error": str(e)})
             self._stream = None
 
     _read_count = 0
@@ -40,18 +41,17 @@ class AudioInputStream:
         if self._stream is None:
             AudioInputStream._read_count += 1
             if AudioInputStream._read_count == 1:
-                print(f"[DEBUG] AudioInputStream.read: stream is None! Returning silence.")
+                logger.debug("audio_input_stream_none_fallback")
             return b"\x00" * (self.chunk_size * 2)
         AudioInputStream._read_count += 1
         data, _ = self._stream.read(self.chunk_size)
         raw = data.tobytes() if hasattr(data, "tobytes") else bytes(data)
         if AudioInputStream._read_count % 100 == 0:
-            import struct
             byte_count = len(raw)
             n_shorts = min(byte_count // 2, self.chunk_size)
             vals = struct.unpack(f"<{n_shorts}h", raw[:n_shorts * 2]) if n_shorts > 0 else []
             peak = max(abs(v) for v in vals) / 32768.0 if vals else 0
-            print(f"[DEBUG] AudioInputStream.read#{AudioInputStream._read_count} bytes={byte_count} peak={peak:.4f}")
+            logger.debug("audio_input_read", extra={"count": AudioInputStream._read_count, "peak": round(peak, 4)})
         return raw
 
     def close(self) -> None:
@@ -80,11 +80,9 @@ class AudioOutputStream:
                 dtype="float32",
             )
             self._stream.start()
-            print(f"[DEBUG] AudioOutputStream opened: device={self.device_index} sr={self.sample_rate}")
-            logger.info("audio_output_opened", extra={"device": self.device_index, "sr": self.sample_rate})
+            logger.debug("audio_output_opened", extra={"device": self.device_index, "sr": self.sample_rate})
         except Exception as e:
-            print(f"[DEBUG] AudioOutputStream FAILED: {e}")
-            logger.warning("sounddevice_unavailable", extra={"device": self.device_index})
+            logger.warning("audio_output_open_failed", extra={"device": self.device_index, "error": str(e)})
             self._stream = None
 
     _write_count = 0
@@ -93,13 +91,11 @@ class AudioOutputStream:
         if self._stream is None:
             AudioOutputStream._write_count += 1
             if AudioOutputStream._write_count == 1:
-                print(f"[DEBUG] AudioOutputStream.write: stream is None, skipping!")
+                logger.debug("audio_output_stream_none_skip")
             return
         AudioOutputStream._write_count += 1
         if AudioOutputStream._write_count % 10 == 0:
-            print(f"[DEBUG] AudioOutputStream.write#{AudioOutputStream._write_count} {len(data)} bytes")
-        import numpy as np
-
+            logger.debug("audio_output_write", extra={"count": AudioOutputStream._write_count, "bytes": len(data)})
         arr = np.frombuffer(data, dtype=np.float32)
         self._stream.write(arr)
 

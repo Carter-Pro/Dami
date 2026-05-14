@@ -14,6 +14,10 @@ def correct_remote(
     if not asr_text.strip():
         return asr_text, 0.0
     key = api_key or os.environ.get("DEEPSEEK_API_KEY", "")
+    if not key:
+        from voice_core.src.security.keychain import get_secret
+
+        key = get_secret("DEEPSEEK_API_KEY") or ""
     url = base_url or os.environ.get("DEEPSEEK_BASE_URL", "https://api.deepseek.com")
     if not key:
         logger.warning("remote_correction_no_key")

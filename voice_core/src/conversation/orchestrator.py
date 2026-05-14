@@ -16,7 +16,7 @@ from voice_core.src.vad.detector import VADDetector, VADState
 
 logger = logging.getLogger(__name__)
 
-_DEBUG_INTERVAL = 50  # Print heartbeat every N loop iterations
+_DEBUG_INTERVAL = 50  # Log heartbeat every N loop iterations
 
 
 class ConversationOrchestrator:
@@ -46,7 +46,7 @@ class ConversationOrchestrator:
         self._intent_hook = hook
 
     def run_loop(self) -> None:
-        print("[DEBUG] === run_loop STARTED ===")
+        logger.debug("run_loop_started")
         while True:
             self._loop_count += 1
             samples = self.pipeline.read_chunk()
@@ -55,20 +55,21 @@ class ConversationOrchestrator:
             if self._loop_count % _DEBUG_INTERVAL == 0:
                 peak = max(abs(s) for s in samples) if samples else 0
                 rms = (sum(s * s for s in samples) / max(len(samples), 1)) ** 0.5
-                print(f"[DEBUG] loop#{self._loop_count} state={self.state_machine.current.name:10s} "
-                      f"|samples|={len(samples)} peak={peak:.4f} rms={rms:.4f}")
+                logger.debug("loop_heartbeat",
+                             extra={"count": self._loop_count, "state": self.state_machine.current.name,
+                                    "peak": round(peak, 4), "rms": round(rms, 4)})
 
             if self.state_machine.current == State.IDLE:
                 detected, conf = self.kws.detect(samples)
                 if detected:
-                    print(f"[DEBUG] >>> KWS WAKE WORD DETECTED (confidence={conf}) <<<")
+                    logger.debug("kws_wake_detected", extra={"confidence": conf})
                     self.state_machine.transition(State.LISTENING)
                     play_wake_feedback(self.tts, self.pipeline.audio_out)
                     self.guard.mark_speech_start()
 
             elif self.state_machine.current == State.LISTENING:
                 if self.guard.is_max_duration_exceeded():
-                    print("[DEBUG] LISTENING: max speech duration exceeded, finalizing")
+                    logger.debug("listening_max_duration_exceeded")
                     self._finalize_asr()
                     continue
 
@@ -78,10 +79,10 @@ class ConversationOrchestrator:
                 if intermediate:
                     self.guard.mark_activity()
                     if self._loop_count % 10 == 0:
-                        print(f"[DEBUG] ASR partial: '{intermediate}'")
+                        logger.debug("asr_partial_result", extra={"text": intermediate})
 
                 if vad_state == VADState.SILENCE and self.vad.is_speech_timeout():
-                    print(f"[DEBUG] LISTENING: silence timeout, finalizing ASR")
+                    logger.debug("listening_silence_timeout")
                     self._finalize_asr()
                 elif self.guard.is_idle_timeout() and self.guard._speech_start == 0:
                     self.state_machine.transition(State.IDLE)
@@ -89,7 +90,7 @@ class ConversationOrchestrator:
             elif self.state_machine.current == State.REPLYING:
                 detected, _ = self.kws.detect(samples)
                 if detected:
-                    print("[DEBUG] REPLYING: barge-in detected, stopping TTS")
+                    logger.debug("replying_barge_in_detected")
                     self.pipeline.stop_tts()
                     self.state_machine.transition(State.LISTENING)
                     self.guard.mark_speech_start()
@@ -99,36 +100,36 @@ class ConversationOrchestrator:
 
     def _finalize_asr(self) -> None:
         text, confidence = self.asr.get_final_result()
-        print(f"[DEBUG] _finalize_asr: text='{text}' confidence={confidence:.3f}")
+        logger.debug("finalize_asr_result", extra={"text": text, "confidence": round(confidence, 3)})
         if not text.strip():
-            print("[DEBUG] _finalize_asr: empty text, returning to IDLE")
+            logger.debug("finalize_asr_empty_text")
             self.state_machine.transition(State.IDLE)
             return
 
         self.state_machine.transition(State.PROCESSING)
         mixed = is_mixed(text)
-        print(f"[DEBUG] PROCESSING: text='{text}' confidence={confidence:.3f} mixed={mixed}")
+        logger.debug("processing_text", extra={"text": text, "confidence": round(confidence, 3), "mixed": mixed})
 
         corrected_text = text
         if self._correction_hook:
             corrected_text = self._correction_hook(text, confidence)
             if corrected_text != text:
-                print(f"[DEBUG] CORRECTION: '{text}' → '{corrected_text}'")
+                logger.debug("correction_applied", extra={"original": text, "corrected": corrected_text})
 
         reply = "好的"
         if self._intent_hook:
             reply = self._intent_hook(corrected_text)
-            print(f"[DEBUG] INTENT: reply='{reply[:80]}'")
+            logger.debug("intent_reply", extra={"reply": reply[:80]})
 
         self.state_machine.transition(State.REPLYING)
-        print(f"[DEBUG] REPLYING: synthesizing TTS for '{reply[:60]}'")
+        logger.debug("synthesizing_tts", extra={"reply": reply[:60]})
         chunks = self.tts.synthesize(reply)
-        print(f"[DEBUG] TTS: generated {len(chunks)} chunks")
+        logger.debug("tts_chunks_generated", extra={"count": len(chunks)})
         for chunk in chunks:
             self.pipeline.play_tts_chunk(chunk)
         self.pipeline.play_tts_done()
         self.guard.reset()
-        print("[DEBUG] REPLYING: done, returning to IDLE")
+        logger.debug("replying_done")
         self.state_machine.transition(State.IDLE)
 
     def stop(self) -> None:

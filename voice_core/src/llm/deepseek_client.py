@@ -15,6 +15,10 @@ def chat(
     timeout: float = 30.0,
 ) -> dict[str, Any] | None:
     api_key = os.environ.get("DEEPSEEK_API_KEY", "")
+    if not api_key:
+        from voice_core.src.security.keychain import get_secret
+
+        api_key = get_secret("DEEPSEEK_API_KEY") or ""
     base_url = os.environ.get("DEEPSEEK_BASE_URL", "https://api.deepseek.com")
     if not api_key:
         logger.warning("deepseek_no_api_key")

@@ -9,7 +9,10 @@ import logging
 from pathlib import Path
 from typing import Any
 
+import numpy as np
+
 from voice_core.src.config.loader import get_config
+from voice_core.src.system.health import set_model_status
 
 logger = logging.getLogger(__name__)
 
@@ -41,8 +44,10 @@ class KeywordSpotter:
             )
             self._stream = self._spotter.create_stream()
             self._loaded = True
+            set_model_status("kws", "loaded")
             logger.info("kws_loaded", extra={"wake_word": self.wake_word})
         except Exception as e:
+            set_model_status("kws", "error")
             logger.error("kws_load_failed", extra={"error": str(e)})
             self._loaded = False
 
@@ -60,14 +65,13 @@ class KeywordSpotter:
         """
         if not self._loaded or not self._stream:
             if KeywordSpotter._detect_count == 0:
-                print(f"[DEBUG] KWS.detect: not loaded! _loaded={self._loaded} _stream={self._stream is not None}")
+                logger.debug("kws_not_loaded", extra={"_loaded": self._loaded, "_stream": self._stream is not None})
             return False, 0.0
         KeywordSpotter._detect_count += 1
-        import numpy as np
 
         if KeywordSpotter._detect_count % 100 == 0:
             peak = max(abs(s) for s in samples) if samples else 0
-            print(f"[DEBUG] KWS.detect#{KeywordSpotter._detect_count} peak={peak:.4f}")
+            logger.debug("kws_detect_heartbeat", extra={"count": KeywordSpotter._detect_count, "peak": round(peak, 4)})
 
         try:
             arr = np.array(samples, dtype=np.float32)

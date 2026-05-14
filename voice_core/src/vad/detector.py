@@ -6,6 +6,7 @@ from pathlib import Path
 from typing import Any
 
 from voice_core.src.config.loader import get_config
+from voice_core.src.system.health import set_model_status
 
 logger = logging.getLogger(__name__)
 
@@ -43,8 +44,10 @@ class VADDetector:
             self._detector = sherpa_onnx.VoiceActivityDetector(config, buffer_size_in_seconds=30)
             self._loaded = True
             logger.info("vad_loaded")
+            set_model_status("vad", "loaded")
         except Exception as e:
             logger.error("vad_load_failed", extra={"error": str(e)})
+            set_model_status("vad", "error")
             self._loaded = False
 
     @property
@@ -57,7 +60,7 @@ class VADDetector:
     def process(self, samples: list[float]) -> VADState:
         if not self._loaded:
             if VADDetector._vad_count == 0:
-                print(f"[DEBUG] VAD.process: not loaded!")
+                logger.debug("vad_process_not_loaded")
             return VADState.SILENCE
         VADDetector._vad_count += 1
         try:
@@ -70,7 +73,8 @@ class VADDetector:
                 self._silence_frames += 1
                 self._speech_frames = 0
                 return VADState.SILENCE
-        except Exception:
+        except Exception as e:
+            logger.warning("vad_process_error", extra={"error": str(e)})
             return VADState.SILENCE
 
     def is_speech_timeout(self) -> bool:

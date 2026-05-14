@@ -5,6 +5,7 @@ from pathlib import Path
 from typing import Any
 
 from voice_core.src.config.loader import get_config
+from voice_core.src.system.health import set_model_status
 
 logger = logging.getLogger(__name__)
 
@@ -41,8 +42,10 @@ class StreamingASR:
             self._stream = self._recognizer.create_stream()
             self._loaded = True
             logger.info("asr_loaded")
+            set_model_status("asr", "loaded")
         except Exception as e:
             logger.error("asr_load_failed", extra={"error": str(e)})
+            set_model_status("asr", "error")
             self._loaded = False
 
     @property

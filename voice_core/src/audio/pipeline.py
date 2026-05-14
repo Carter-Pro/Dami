@@ -1,6 +1,7 @@
 from __future__ import annotations
 """Audio pipeline manager: coordinate mic→KWS→ASR→TTS with barge-in support."""
 import logging
+import struct
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -30,7 +31,6 @@ class AudioPipeline:
 
     def read_chunk(self) -> list[float]:
         raw = self.audio_in.read()
-        import struct
         count = len(raw) // 2
         return list(struct.unpack(f"<{count}h", raw[: count * 2]))
 

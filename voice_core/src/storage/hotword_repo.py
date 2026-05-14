@@ -1,9 +1,12 @@
 from __future__ import annotations
 """Hotword storage repository with LRU eviction and preset import."""
+import logging
 from datetime import datetime, timezone
 from typing import Any
 
 from voice_core.src.storage.database import get_db
+
+logger = logging.getLogger(__name__)
 
 MAX_ENTRIES = 1000
 
@@ -17,7 +20,8 @@ def add_hotword(text: str, weight: float = 0.5, source: str = "preset", pinyin: 
         )
         db.commit()
         return cur.lastrowid
-    except Exception:
+    except Exception as e:
+        logger.warning("hotword_add_failed", extra={"error": str(e)})
         return None
 
 

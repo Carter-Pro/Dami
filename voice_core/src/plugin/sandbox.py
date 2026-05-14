@@ -25,8 +25,8 @@ def execute_plugin(
     try:
         from voice_core.src.plugin.loader import load_manifest
         manifest = load_manifest(plugin_name)
-    except Exception:
-        pass
+    except Exception as e:
+        logger.warning("plugin_load_failed", extra={"error": str(e)})
 
     requested = manifest.get("permissions", []) if manifest else []
     if not check_permissions(requested, granted_permissions):

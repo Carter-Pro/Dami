@@ -1,7 +1,10 @@
 from __future__ import annotations
 """Conversation state machine with FR-020 multi-turn support."""
+import logging
 from enum import Enum, auto
 from typing import Any
+
+logger = logging.getLogger(__name__)
 
 
 class State(Enum):
@@ -47,5 +50,5 @@ class ConversationStateMachine:
         for cb in self._listeners:
             try:
                 cb(old, new)
-            except Exception:
-                pass
+            except Exception as e:
+                logger.debug("transition_callback_error", extra={"error": str(e)})

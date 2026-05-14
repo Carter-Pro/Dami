@@ -4,7 +4,10 @@ import logging
 from pathlib import Path
 from typing import Any
 
+import numpy as np
+
 from voice_core.src.config.loader import get_config
+from voice_core.src.system.health import set_model_status
 
 logger = logging.getLogger(__name__)
 
@@ -33,8 +36,10 @@ class StreamingTTS:
             self._tts = sherpa_onnx.OfflineTts(tts_config)
             self._loaded = True
             logger.info("tts_loaded", extra={"voice": self.voice_style})
+            set_model_status("tts", "loaded")
         except Exception as e:
             logger.error("tts_load_failed", extra={"error": str(e)})
+            set_model_status("tts", "error")
             self._loaded = False
 
     @property
@@ -51,7 +56,6 @@ class StreamingTTS:
             sample_count = len(samples)
             chunk_size = 2048
             chunks = []
-            import numpy as np
             for i in range(0, sample_count, chunk_size):
                 end = min(i + chunk_size, sample_count)
                 chunk = samples[i:end]

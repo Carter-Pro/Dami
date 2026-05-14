@@ -1,4 +1,5 @@
 """Shared fixtures for voice assistant tests."""
+import logging
 import struct
 import threading
 import time
@@ -7,6 +8,8 @@ from pathlib import Path
 import numpy as np
 import pytest
 import soundfile as sf
+
+logger = logging.getLogger(__name__)
 
 FIXTURES_DIR = Path(__file__).parent / "fixtures"
 
@@ -132,7 +135,8 @@ def run_orchestrator_for(orch, seconds: float) -> None:
                     if detected:
                         orch.pipeline.stop_tts()
                 time.sleep(0.01)
-            except Exception:
+            except Exception as e:
+                logger.warning("orchestrator_error", extra={"error": str(e)})
                 break
 
     t = threading.Thread(target=_run, daemon=True)
