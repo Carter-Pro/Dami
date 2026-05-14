@@ -44,12 +44,15 @@ class AudioInputStream:
             return b"\x00" * (self.chunk_size * 2)
         AudioInputStream._read_count += 1
         data, _ = self._stream.read(self.chunk_size)
+        raw = data.tobytes() if hasattr(data, "tobytes") else bytes(data)
         if AudioInputStream._read_count % 100 == 0:
             import struct
-            vals = struct.unpack(f"<{len(data)//2}h", data[:len(data)//2*2])
+            byte_count = len(raw)
+            n_shorts = min(byte_count // 2, self.chunk_size)
+            vals = struct.unpack(f"<{n_shorts}h", raw[:n_shorts * 2]) if n_shorts > 0 else []
             peak = max(abs(v) for v in vals) / 32768.0 if vals else 0
-            print(f"[DEBUG] AudioInputStream.read#{AudioInputStream._read_count} peak={peak:.4f}")
-        return data.tobytes() if hasattr(data, "tobytes") else bytes(data)
+            print(f"[DEBUG] AudioInputStream.read#{AudioInputStream._read_count} bytes={byte_count} peak={peak:.4f}")
+        return raw
 
     def close(self) -> None:
         if self._stream:
