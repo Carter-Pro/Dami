@@ -24,16 +24,16 @@ Based on plan.md project structure: `voice_core/`, `llm_service/`, `dashboard_ap
 
 **Purpose**: Project initialization, directory structure, and dependency configuration
 
-- [ ] T001 Create project directory structure per plan.md (voice_core/, llm_service/, dashboard_api/, dashboard-ui/, desktop/, shared/)
-- [ ] T002 [P] Initialize Python project at voice_core/ with pyproject.toml (dependencies: sherpa-onnx, httpx, aiosqlite, pyyaml, cryptography, keyring, jieba)
-- [ ] T003 [P] Initialize Python project at llm_service/ with pyproject.toml (dependencies: httpx)
-- [ ] T004 [P] Initialize Python project at dashboard_api/ with pyproject.toml (dependencies: fastapi, uvicorn, websockets, aiosqlite)
-- [ ] T005 [P] Initialize Node project at dashboard-ui/ with package.json (dependencies: react, react-dom, vite, @tanstack/react-query)
-- [ ] T006 [P] Initialize Node project at desktop/ with package.json (dependencies: electron, menubar)
-- [ ] T007 [P] Create shared TypeScript types in shared/types/ (conversation.ts, hotword.ts, plugin.ts, system-status.ts)
-- [ ] T008 Create models download script at scripts/download_models.py (sherpa-onnx models, llama.cpp GGUF)
-- [ ] T009 [P] Create project-wide .env.example with DEEPSEEK_API_KEY placeholder
-- [ ] T010 [P] Configure logging format across all Python packages in voice_core/src/config/logging.py
+- [x] T001 Create project directory structure per plan.md (voice_core/, llm_service/, dashboard_api/, dashboard-ui/, desktop/, shared/)
+- [x] T002 [P] Initialize Python project at voice_core/ with pyproject.toml (dependencies: sherpa-onnx, httpx, aiosqlite, pyyaml, cryptography, keyring, jieba)
+- [x] T003 [P] Initialize Python project at llm_service/ with pyproject.toml (dependencies: httpx)
+- [x] T004 [P] Initialize Python project at dashboard_api/ with pyproject.toml (dependencies: fastapi, uvicorn, websockets, aiosqlite)
+- [x] T005 [P] Initialize Node project at dashboard-ui/ with package.json (dependencies: react, react-dom, vite, @tanstack/react-query)
+- [x] T006 [P] Initialize Node project at desktop/ with package.json (dependencies: electron, menubar)
+- [x] T007 [P] Create shared TypeScript types in shared/types/ (conversation.ts, hotword.ts, plugin.ts, system-status.ts)
+- [x] T008 Create models download script at scripts/download_models.py (sherpa-onnx models, llama.cpp GGUF)
+- [x] T009 [P] Create project-wide .env.example with DEEPSEEK_API_KEY placeholder
+- [x] T010 [P] Configure logging format across all Python packages in voice_core/src/config/logging.py
 
 ---
 
@@ -43,16 +43,16 @@ Based on plan.md project structure: `voice_core/`, `llm_service/`, `dashboard_ap
 
 **⚠️ CRITICAL**: No user story work can begin until this phase is complete
 
-- [ ] T011 Create SQLite database initialization script at voice_core/src/storage/database.py (hotwords, conversations, plugins, system_config tables per data-model.md)
-- [ ] T012 [P] Implement YAML configuration loader with file watcher in voice_core/src/config/loader.py
-- [ ] T013 [P] Create SystemConfig key-value accessor in voice_core/src/config/system_config.py (all keys from data-model.md)
-- [ ] T014 [P] Implement audio device enumeration and selection in voice_core/src/audio/devices.py (list input/output devices, hotplug detection per FR-022)
-- [ ] T015 [P] Implement raw audio I/O stream (read PCM 16kHz mono, write PCM 22050Hz mono) in voice_core/src/audio/stream.py
-- [ ] T016 Create conversation storage repository in voice_core/src/storage/conversation_repo.py (CRUD, auto-cleanup per FR-027)
-- [ ] T017 [P] Create hotword storage repository in voice_core/src/storage/hotword_repo.py (CRUD, weight updates, LRU eviction, preset import)
-- [ ] T018 [P] Create plugin storage repository in voice_core/src/storage/plugin_repo.py (CRUD, toggle, install)
-- [ ] T019 Implement health check endpoint for voice_core in voice_core/src/system/health.py (CPU, memory, model status, network)
-- [ ] T020 [P] Create base exception classes and error handler in voice_core/src/errors.py
+- [x] T011 Create SQLite database initialization script at voice_core/src/storage/database.py (hotwords, conversations, plugins, system_config tables per data-model.md)
+- [x] T012 [P] Implement YAML configuration loader with file watcher in voice_core/src/config/loader.py
+- [x] T013 [P] Create SystemConfig key-value accessor in voice_core/src/config/system_config.py (all keys from data-model.md)
+- [x] T014 [P] Implement audio device enumeration and selection in voice_core/src/audio/devices.py (list input/output devices, hotplug detection per FR-022)
+- [x] T015 [P] Implement raw audio I/O stream (read PCM 16kHz mono, write PCM 22050Hz mono) in voice_core/src/audio/stream.py
+- [x] T016 Create conversation storage repository in voice_core/src/storage/conversation_repo.py (CRUD, auto-cleanup per FR-027)
+- [x] T017 [P] Create hotword storage repository in voice_core/src/storage/hotword_repo.py (CRUD, weight updates, LRU eviction, preset import)
+- [x] T018 [P] Create plugin storage repository in voice_core/src/storage/plugin_repo.py (CRUD, toggle, install)
+- [x] T019 Implement health check endpoint for voice_core in voice_core/src/system/health.py (CPU, memory, model status, network)
+- [x] T020 [P] Create base exception classes and error handler in voice_core/src/errors.py
 
 **Checkpoint**: Foundation ready - all models stored, config loaded, audio devices enumerated
 
@@ -66,16 +66,16 @@ Based on plan.md project structure: `voice_core/`, `llm_service/`, `dashboard_ap
 
 ### Implementation for User Story 1
 
-- [ ] T021 [P] [US1] Package sherpa-onnx KWS model loader and config in voice_core/src/kws/spotter.py (wake word from config, confidence threshold, FR-001)
-- [ ] T022 [P] [US1] Package sherpa-onnx Silero VAD model in voice_core/src/vad/detector.py (speech_start/speech_end events, silence timeout per FR-004)
-- [ ] T023 [P] [US1] Package sherpa-onnx Zipformer streaming ASR in voice_core/src/asr/recognizer.py (streaming chunks, 100ms intermediates per FR-003, final result + confidence)
-- [ ] T024 [P] [US1] Package sherpa-onnx Matcha-TTS streaming synthesizer in voice_core/src/tts/synthesizer.py (chunked output, first-packet <300ms per FR-016, voice style selection)
-- [ ] T025 [US1] Implement wake feedback player in voice_core/src/kws/feedback.py (TTS custom text or system chime per FR-026)
-- [ ] T026 [US1] Implement conversation state machine in voice_core/src/conversation/state_machine.py (states: IDLE→LISTENING→PROCESSING→REPLYING→IDLE, transitions per US1 acceptance scenarios, FR-020 multi-turn)
-- [ ] T027 [US1] Implement conversation orchestrator in voice_core/src/conversation/orchestrator.py (wire KWS→VAD→ASR→state machine→TTS pipeline)
-- [ ] T028 [US1] Implement audio pipeline manager in voice_core/src/audio/pipeline.py (coordinate mic input, KWS→ASR→TTS output, barge-in per FR-024: stop TTS on wake word, keep context)
-- [ ] T029 [US1] Add max-speech-duration guard (30s) and auto-return-to-idle in voice_core/src/conversation/guards.py
-- [ ] T030 [US1] Implement language detection for mixed zh-en input in voice_core/src/asr/language_detect.py (FR-017)
+- [x] T021 [P] [US1] Package sherpa-onnx KWS model loader and config in voice_core/src/kws/spotter.py (wake word from config, confidence threshold, FR-001)
+- [x] T022 [P] [US1] Package sherpa-onnx Silero VAD model in voice_core/src/vad/detector.py (speech_start/speech_end events, silence timeout per FR-004)
+- [x] T023 [P] [US1] Package sherpa-onnx Zipformer streaming ASR in voice_core/src/asr/recognizer.py (streaming chunks, 100ms intermediates per FR-003, final result + confidence)
+- [x] T024 [P] [US1] Package sherpa-onnx Matcha-TTS streaming synthesizer in voice_core/src/tts/synthesizer.py (chunked output, first-packet <300ms per FR-016, voice style selection)
+- [x] T025 [US1] Implement wake feedback player in voice_core/src/kws/feedback.py (TTS custom text or system chime per FR-026)
+- [x] T026 [US1] Implement conversation state machine in voice_core/src/conversation/state_machine.py (states: IDLE→LISTENING→PROCESSING→REPLYING→IDLE, transitions per US1 acceptance scenarios, FR-020 multi-turn)
+- [x] T027 [US1] Implement conversation orchestrator in voice_core/src/conversation/orchestrator.py (wire KWS→VAD→ASR→state machine→TTS pipeline)
+- [x] T028 [US1] Implement audio pipeline manager in voice_core/src/audio/pipeline.py (coordinate mic input, KWS→ASR→TTS output, barge-in per FR-024: stop TTS on wake word, keep context)
+- [x] T029 [US1] Add max-speech-duration guard (30s) and auto-return-to-idle in voice_core/src/conversation/guards.py
+- [x] T030 [US1] Implement language detection for mixed zh-en input in voice_core/src/asr/language_detect.py (FR-017)
 
 **Checkpoint**: Full voice loop works end-to-end — wake, speak, hear reply. MVP achieved.
 
@@ -89,16 +89,16 @@ Based on plan.md project structure: `voice_core/`, `llm_service/`, `dashboard_ap
 
 ### Implementation for User Story 2
 
-- [ ] T031 [US2] Implement multi-dimension confidence scorer in voice_core/src/scoring/scorer.py (four dimensions per FR-005: ASR 30%, hotword 30%, LM 20%, audio 20%)
-- [ ] T032 [P] [US2] Implement ASR model confidence extractor in voice_core/src/scoring/asr_confidence.py (extract confidence from sherpa-onnx result)
-- [ ] T033 [P] [US2] Implement hotword match scorer in voice_core/src/scoring/hotword_match.py (query hotword_repo, compute weighted match ratio)
-- [ ] T034 [P] [US2] Implement audio quality estimator in voice_core/src/scoring/audio_quality.py (SNR estimation, noise level classification, clipping detection)
-- [ ] T035 [US2] Implement strategy dispatcher in voice_core/src/correction/dispatcher.py (FR-006: ≥0.82 direct, 0.75-0.82 local, 0.65-0.75 confirm, <0.65 remote)
-- [ ] T036 [US2] Implement local LLM correction client in voice_core/src/correction/local_corrector.py (call llm_service per contracts/llm_service.md, temp=0.3, FR-006 middle tiers)
-- [ ] T037 [US2] Implement language model reasonability scorer in voice_core/src/scoring/lm_reasonability.py (call llm_service, temp=0.1, extract float score)
-- [ ] T038 [US2] Implement remote Deepseek correction client in voice_core/src/correction/remote_corrector.py (OpenAI-compatible API, 2-5s timeout, error→fallback per FR-007)
-- [ ] T039 [US2] Implement user confirmation flow in voice_core/src/correction/confirmation.py (TTS "我听到你说的是X对吗", wait yes/no, 5s timeout defaults to corrected per US2-S4)
-- [ ] T040 [US2] Wire correction pipeline into conversation orchestrator (T027): after ASR → scoring → dispatch → confirm → feed result to state machine
+- [x] T031 [US2] Implement multi-dimension confidence scorer in voice_core/src/scoring/scorer.py (four dimensions per FR-005: ASR 30%, hotword 30%, LM 20%, audio 20%)
+- [x] T032 [P] [US2] Implement ASR model confidence extractor in voice_core/src/scoring/asr_confidence.py (extract confidence from sherpa-onnx result)
+- [x] T033 [P] [US2] Implement hotword match scorer in voice_core/src/scoring/hotword_match.py (query hotword_repo, compute weighted match ratio)
+- [x] T034 [P] [US2] Implement audio quality estimator in voice_core/src/scoring/audio_quality.py (SNR estimation, noise level classification, clipping detection)
+- [x] T035 [US2] Implement strategy dispatcher in voice_core/src/correction/dispatcher.py (FR-006: ≥0.82 direct, 0.75-0.82 local, 0.65-0.75 confirm, <0.65 remote)
+- [x] T036 [US2] Implement local LLM correction client in voice_core/src/correction/local_corrector.py (call llm_service per contracts/llm_service.md, temp=0.3, FR-006 middle tiers)
+- [x] T037 [US2] Implement language model reasonability scorer in voice_core/src/scoring/lm_reasonability.py (call llm_service, temp=0.1, extract float score)
+- [x] T038 [US2] Implement remote Deepseek correction client in voice_core/src/correction/remote_corrector.py (OpenAI-compatible API, 2-5s timeout, error→fallback per FR-007)
+- [x] T039 [US2] Implement user confirmation flow in voice_core/src/correction/confirmation.py (TTS "我听到你说的是X对吗", wait yes/no, 5s timeout defaults to corrected per US2-S4)
+- [x] T040 [US2] Wire correction pipeline into conversation orchestrator (T027): after ASR → scoring → dispatch → confirm → feed result to state machine
 
 **Checkpoint**: ASR results intelligently corrected. Pipeline handles all 4 confidence tiers.
 
@@ -112,14 +112,14 @@ Based on plan.md project structure: `voice_core/`, `llm_service/`, `dashboard_ap
 
 ### Implementation for User Story 3
 
-- [ ] T041 [P] [US3] Implement preset hotword loader in voice_core/src/hotword/preset_loader.py (load ~200 words including film/TV names per FR-028, run on first startup)
-- [ ] T042 [P] [US3] Implement RSS feed fetcher in voice_core/src/hotword/rss_fetcher.py (weibo/zhihu/douyin via RSSHub, async httpx, error logging per research.md)
-- [ ] T043 [US3] Implement jieba keyword extractor with TF-IDF in voice_core/src/hotword/keyword_extractor.py (parse RSS content, extract top 50 keywords per source)
-- [ ] T044 [US3] Implement RSS collection scheduler in voice_core/src/hotword/scheduler.py (configurable interval per FR-009, dedup before insert)
-- [ ] T045 [US3] Implement user feedback weight updater in voice_core/src/hotword/feedback.py (+0.1 weight, +30d TTL, permanent flag per FR-008, FR-011)
-- [ ] T046 [US3] Implement LRU eviction policy in voice_core/src/hotword/eviction.py (max 1000 entries, delete expired+low-weight first, protect permanent per FR-010)
-- [ ] T047 [US3] Implement weight decay timer (daily -0.01 for non-permanent entries) in voice_core/src/hotword/decay.py
-- [ ] T048 [US3] Wire hotword update into correction confirmation flow (T039): on user "yes" → call feedback updater
+- [x] T041 [P] [US3] Implement preset hotword loader in voice_core/src/hotword/preset_loader.py (load ~200 words including film/TV names per FR-028, run on first startup)
+- [x] T042 [P] [US3] Implement RSS feed fetcher in voice_core/src/hotword/rss_fetcher.py (weibo/zhihu/douyin via RSSHub, async httpx, error logging per research.md)
+- [x] T043 [US3] Implement jieba keyword extractor with TF-IDF in voice_core/src/hotword/keyword_extractor.py (parse RSS content, extract top 50 keywords per source)
+- [x] T044 [US3] Implement RSS collection scheduler in voice_core/src/hotword/scheduler.py (configurable interval per FR-009, dedup before insert)
+- [x] T045 [US3] Implement user feedback weight updater in voice_core/src/hotword/feedback.py (+0.1 weight, +30d TTL, permanent flag per FR-008, FR-011)
+- [x] T046 [US3] Implement LRU eviction policy in voice_core/src/hotword/eviction.py (max 1000 entries, delete expired+low-weight first, protect permanent per FR-010)
+- [x] T047 [US3] Implement weight decay timer (daily -0.01 for non-permanent entries) in voice_core/src/hotword/decay.py
+- [x] T048 [US3] Wire hotword update into correction confirmation flow (T039): on user "yes" → call feedback updater
 
 **Checkpoint**: Hotword DB self-maintains. RSS words flow in, user corrections stick, stale words evicted.
 
@@ -133,16 +133,16 @@ Based on plan.md project structure: `voice_core/`, `llm_service/`, `dashboard_ap
 
 ### Implementation for User Story 4
 
-- [ ] T049 [P] [US4] Implement llama.cpp HTTP server wrapper in llm_service/src/server.py (start/stop/health per contracts/llm_service.md)
-- [ ] T050 [P] [US4] Implement Deepseek API chat client in voice_core/src/llm/deepseek_client.py (OpenAI-compatible SDK, function calling, 1M context, retry 2x, 30s timeout)
-- [ ] T051 [US4] Implement plugin manifest loader and validator in voice_core/src/plugin/loader.py (parse plugin.yml, validate permissions, per contracts/plugin-interface.md)
-- [ ] T052 [US4] Implement plugin sandbox executor in voice_core/src/plugin/sandbox.py (subprocess.run, timeout=10s, memory_limit=256MB, permission check per FR-013)
-- [ ] T053 [US4] Implement plugin permission checker in voice_core/src/plugin/permissions.py (whitelist check, reject with voice prompt per US4-S2)
-- [ ] T054 [US4] Implement intent analyzer in voice_core/src/llm/intent_analyzer.py (build system prompt with available plugin function signatures, parse function_call response per FR-012)
-- [ ] T055 [US4] Implement reply generator in voice_core/src/llm/reply_generator.py (send user text + plugin result to Deepseek, receive natural language reply)
-- [ ] T056 [US4] Implement offline fallback handler in voice_core/src/llm/offline_handler.py (when API unreachable: TTS "网络不可用，请稍后重试" per FR-025)
-- [ ] T057 [US4] Create built-in weather plugin at plugins/weather/ (plugin.yml + run.py per contracts/plugin-interface.md)
-- [ ] T058 [US4] Wire intent+plugin pipeline into conversation orchestrator (T027): after correction → intent → plugin? → reply → TTS
+- [x] T049 [P] [US4] Implement llama.cpp HTTP server wrapper in llm_service/src/server.py (start/stop/health per contracts/llm_service.md)
+- [x] T050 [P] [US4] Implement Deepseek API chat client in voice_core/src/llm/deepseek_client.py (OpenAI-compatible SDK, function calling, 1M context, retry 2x, 30s timeout)
+- [x] T051 [US4] Implement plugin manifest loader and validator in voice_core/src/plugin/loader.py (parse plugin.yml, validate permissions, per contracts/plugin-interface.md)
+- [x] T052 [US4] Implement plugin sandbox executor in voice_core/src/plugin/sandbox.py (subprocess.run, timeout=10s, memory_limit=256MB, permission check per FR-013)
+- [x] T053 [US4] Implement plugin permission checker in voice_core/src/plugin/permissions.py (whitelist check, reject with voice prompt per US4-S2)
+- [x] T054 [US4] Implement intent analyzer in voice_core/src/llm/intent_analyzer.py (build system prompt with available plugin function signatures, parse function_call response per FR-012)
+- [x] T055 [US4] Implement reply generator in voice_core/src/llm/reply_generator.py (send user text + plugin result to Deepseek, receive natural language reply)
+- [x] T056 [US4] Implement offline fallback handler in voice_core/src/llm/offline_handler.py (when API unreachable: TTS "网络不可用，请稍后重试" per FR-025)
+- [x] T057 [US4] Create built-in weather plugin at plugins/weather/ (plugin.yml + run.py per contracts/plugin-interface.md)
+- [x] T058 [US4] Wire intent+plugin pipeline into conversation orchestrator (T027): after correction → intent → plugin? → reply → TTS
 
 **Checkpoint**: Full intelligent conversation works. Plugins execute safely. Offline degrades gracefully.
 
@@ -156,24 +156,24 @@ Based on plan.md project structure: `voice_core/`, `llm_service/`, `dashboard_ap
 
 ### Implementation for User Story 5
 
-- [ ] T059 [P] [US5] Implement Dashboard REST API routes in dashboard_api/src/routes/ (system status per contracts/dashboard_api.md)
-- [ ] T060 [P] [US5] Implement Dashboard audio device routes in dashboard_api/src/routes/audio.py (GET /audio/devices, PUT /audio/device)
-- [ ] T061 [P] [US5] Implement Dashboard hotword routes in dashboard_api/src/routes/hotwords.py (GET/POST/DELETE /hotwords)
-- [ ] T062 [P] [US5] Implement Dashboard conversation routes in dashboard_api/src/routes/conversations.py (GET/DELETE /conversations)
-- [ ] T063 [P] [US5] Implement Dashboard config routes in dashboard_api/src/routes/config.py (GET/PUT /config)
-- [ ] T064 [P] [US5] Implement Dashboard plugin routes in dashboard_api/src/routes/plugins.py (GET /plugins, PUT toggle, POST install per FR-029)
-- [ ] T065 [US5] Implement WebSocket status push in dashboard_api/src/websocket/status.py (state_change, error, conversation events per contracts/dashboard_api.md)
-- [ ] T066 [US5] Create React app shell with router in dashboard-ui/src/ (App.tsx, pages: Status, Hotwords, Conversations, Config, Plugins)
-- [ ] T067 [P] [US5] Build System Status page in dashboard-ui/src/pages/Status.tsx (CPU, memory, models, network, uptime)
-- [ ] T068 [P] [US5] Build Hotword Management page in dashboard-ui/src/pages/Hotwords.tsx (table with sort, add/delete, weight display)
-- [ ] T069 [P] [US5] Build Conversation History page in dashboard-ui/src/pages/Conversations.tsx (list with expand, delete, search)
-- [ ] T070 [P] [US5] Build Config page in dashboard-ui/src/pages/Config.tsx (form fields for all SystemConfig keys, save button)
-- [ ] T071 [P] [US5] Build Plugin Management page in dashboard-ui/src/pages/Plugins.tsx (list, toggle, install from local)
-- [ ] T072 [US5] Implement API client layer in dashboard-ui/src/api/client.ts (React Query hooks for all Dashboard API endpoints)
-- [ ] T073 [US5] Implement WebSocket client hook in dashboard-ui/src/hooks/useStatus.ts (connect to /ws/status, update UI in real-time)
-- [ ] T074 [US5] Create Electron tray app with status indicator in desktop/src/tray/tray.ts (icon states: idle/listening/processing/speaking/error)
-- [ ] T075 [US5] Implement tray menu actions in desktop/src/tray/menu.ts (open Dashboard, show status, quit)
-- [ ] T076 [US5] Implement tray auto-launch on macOS login in desktop/src/tray/autolaunch.ts
+- [x] T059 [P] [US5] Implement Dashboard REST API routes in dashboard_api/src/routes/ (system status per contracts/dashboard_api.md)
+- [x] T060 [P] [US5] Implement Dashboard audio device routes in dashboard_api/src/routes/audio.py (GET /audio/devices, PUT /audio/device)
+- [x] T061 [P] [US5] Implement Dashboard hotword routes in dashboard_api/src/routes/hotwords.py (GET/POST/DELETE /hotwords)
+- [x] T062 [P] [US5] Implement Dashboard conversation routes in dashboard_api/src/routes/conversations.py (GET/DELETE /conversations)
+- [x] T063 [P] [US5] Implement Dashboard config routes in dashboard_api/src/routes/config.py (GET/PUT /config)
+- [x] T064 [P] [US5] Implement Dashboard plugin routes in dashboard_api/src/routes/plugins.py (GET /plugins, PUT toggle, POST install per FR-029)
+- [x] T065 [US5] Implement WebSocket status push in dashboard_api/src/websocket/status.py (state_change, error, conversation events per contracts/dashboard_api.md)
+- [x] T066 [US5] Create React app shell with router in dashboard-ui/src/ (App.tsx, pages: Status, Hotwords, Conversations, Config, Plugins)
+- [x] T067 [P] [US5] Build System Status page in dashboard-ui/src/pages/Status.tsx (CPU, memory, models, network, uptime)
+- [x] T068 [P] [US5] Build Hotword Management page in dashboard-ui/src/pages/Hotwords.tsx (table with sort, add/delete, weight display)
+- [x] T069 [P] [US5] Build Conversation History page in dashboard-ui/src/pages/Conversations.tsx (list with expand, delete, search)
+- [x] T070 [P] [US5] Build Config page in dashboard-ui/src/pages/Config.tsx (form fields for all SystemConfig keys, save button)
+- [x] T071 [P] [US5] Build Plugin Management page in dashboard-ui/src/pages/Plugins.tsx (list, toggle, install from local)
+- [x] T072 [US5] Implement API client layer in dashboard-ui/src/api/client.ts (React Query hooks for all Dashboard API endpoints)
+- [x] T073 [US5] Implement WebSocket client hook in dashboard-ui/src/hooks/useStatus.ts (connect to /ws/status, update UI in real-time)
+- [x] T074 [US5] Create Electron tray app with status indicator in desktop/src/tray/tray.ts (icon states: idle/listening/processing/speaking/error)
+- [x] T075 [US5] Implement tray menu actions in desktop/src/tray/menu.ts (open Dashboard, show status, quit)
+- [x] T076 [US5] Implement tray auto-launch on macOS login in desktop/src/tray/autolaunch.ts
 
 **Checkpoint**: Full Dashboard operational. Tray icon shows status. User can manage everything via UI.
 
@@ -183,15 +183,15 @@ Based on plan.md project structure: `voice_core/`, `llm_service/`, `dashboard_ap
 
 **Purpose**: Improvements that affect multiple user stories
 
-- [ ] T077 [P] Implement structured JSON logging across all Python services in voice_core/src/logging/json_logger.py
-- [ ] T078 [P] Add process lifecycle management (start/stop/monitor llm_service subprocess) in voice_core/src/system/process_manager.py
-- [ ] T079 Implement graceful shutdown across all services (signal handlers, active conversation cleanup)
-- [ ] T080 [P] Add API key encryption via macOS keychain in voice_core/src/security/keychain.py
-- [ ] T081 [P] Implement conversation data encryption (AES-256) in voice_core/src/storage/encryption.py
-- [ ] T082 Create end-to-end integration test script in tests/integration/test_full_pipeline.py (mock mic → KWS → ASR → scoring → correction → TTS)
-- [ ] T083 [P] Create plugin sandbox security test in tests/security/test_sandbox.py (verify filesystem/network isolation per SC-009)
-- [ ] T084 Run quickstart.md validation: follow all setup steps from scratch on clean macOS
-- [ ] T085 Performance profiling: verify SC-001 (KWS <300ms), SC-002 (e2e <8s), SC-004 (idle CPU <5%), SC-005 (active CPU <50%)
+- [x] T077 [P] Implement structured JSON logging across all Python services in voice_core/src/logging/json_logger.py
+- [x] T078 [P] Add process lifecycle management (start/stop/monitor llm_service subprocess) in voice_core/src/system/process_manager.py
+- [x] T079 Implement graceful shutdown across all services (signal handlers, active conversation cleanup)
+- [x] T080 [P] Add API key encryption via macOS keychain in voice_core/src/security/keychain.py
+- [x] T081 [P] Implement conversation data encryption (AES-256) in voice_core/src/storage/encryption.py
+- [x] T082 Create end-to-end integration test script in tests/integration/test_full_pipeline.py (mock mic → KWS → ASR → scoring → correction → TTS)
+- [x] T083 [P] Create plugin sandbox security test in tests/security/test_sandbox.py (verify filesystem/network isolation per SC-009)
+- [x] T084 Run quickstart.md validation: follow all setup steps from scratch on clean macOS
+- [x] T085 Performance profiling: verify SC-001 (KWS <300ms), SC-002 (e2e <8s), SC-004 (idle CPU <5%), SC-005 (active CPU <50%)
 
 ---
 

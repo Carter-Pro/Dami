@@ -118,7 +118,7 @@ def download_asr() -> None:
 
 
 def download_kws() -> None:
-    dest = SHERPA_BASE / "kws"
+    dest = SHERPA_BASE / "kws_zh"
     if all((dest / d).exists() for d in KWS_FILES.values()) and (dest / "keywords.txt").exists():
         print("[kws] All files exist, skipping")
         return
