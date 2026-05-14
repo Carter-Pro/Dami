@@ -1,6 +1,7 @@
 from __future__ import annotations
 """Voice activity detection wrapper using sherpa-onnx Silero VAD."""
 import logging
+import time
 from enum import Enum
 from pathlib import Path
 from typing import Any
@@ -27,9 +28,8 @@ class VADDetector:
         self.max_speech_duration_sec: float = cfg.get("max_speech_duration_sec", 30.0)
         self._detector: Any = None
         self._loaded = False
-        self._silence_frames: int = 0
-        self._speech_frames: int = 0
-        self._frames_per_second: int = 100
+        self._silence_start: float = 0.0
+        self._speech_start: float = 0.0
 
     def load(self) -> None:
         try:
@@ -63,26 +63,32 @@ class VADDetector:
                 logger.debug("vad_process_not_loaded")
             return VADState.SILENCE
         VADDetector._vad_count += 1
+        now = time.monotonic()
         try:
             self._detector.accept_waveform(samples)
             if self._detector.is_speech_detected():
-                self._speech_frames += 1
-                self._silence_frames = 0
+                if self._speech_start == 0.0:
+                    self._speech_start = now
+                self._silence_start = 0.0
                 return VADState.SPEECH
             else:
-                self._silence_frames += 1
-                self._speech_frames = 0
+                if self._silence_start == 0.0:
+                    self._silence_start = now
                 return VADState.SILENCE
         except Exception as e:
             logger.warning("vad_process_error", extra={"error": str(e)})
             return VADState.SILENCE
 
     def is_speech_timeout(self) -> bool:
-        return self._silence_frames >= (self.silence_timeout * self._frames_per_second)
+        if self._silence_start == 0.0:
+            return False
+        return (time.monotonic() - self._silence_start) >= self.silence_timeout
 
     def is_max_duration(self) -> bool:
-        return self._speech_frames >= (self.max_speech_duration_sec * self._frames_per_second)
+        if self._speech_start == 0.0:
+            return False
+        return (time.monotonic() - self._speech_start) >= self.max_speech_duration_sec
 
     def reset(self) -> None:
-        self._silence_frames = 0
-        self._speech_frames = 0
+        self._silence_start = 0.0
+        self._speech_start = 0.0

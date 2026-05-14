@@ -30,7 +30,7 @@ def request_confirmation(
 
     logger.info("confirmation_prompted", extra={"text": text, "timeout": timeout_sec})
     timeout_start = time.monotonic()
-    time.sleep(min(timeout_sec, 0.5))
+    time.sleep(timeout_sec)
     elapsed = time.monotonic() - timeout_start
     logger.debug("confirmation_timeout", extra={"elapsed": round(elapsed, 2)})
     return True  # Default accept on timeout (no voice rejection captured yet)

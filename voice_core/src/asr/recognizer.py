@@ -33,7 +33,7 @@ class StreamingASR:
                 joiner=str(base / "joiner.onnx"),
                 num_threads=2,
                 sample_rate=self.sample_rate,
-                decoding_method="greedy_search",
+                decoding_method="modified_beam_search",
                 enable_endpoint_detection=True,
                 rule1_min_trailing_silence=1.5,
                 rule2_min_trailing_silence=2.5,
@@ -76,7 +76,8 @@ class StreamingASR:
                 self._recognizer.decode_stream(self._stream)
             result = self._recognizer.get_result(self._stream)
             text = result.text if hasattr(result, "text") else ""
-            return (text, 0.85 if text else 0.0)
+            confidence = self._extract_confidence(result) if text else 0.0
+            return (text, confidence)
         except Exception:
             return ("", 0.0)
 
@@ -84,3 +85,16 @@ class StreamingASR:
         if self._recognizer:
             self._stream = self._recognizer.create_stream()
         self._intermediate_text = ""
+
+    def _extract_confidence(self, result: Any) -> float:
+        """Extract confidence from ASR result tokens, fall back to 0.85."""
+        try:
+            tokens = getattr(result, "tokens", None)
+            if tokens:
+                scores = [t.score for t in tokens if hasattr(t, "score")]
+                if scores:
+                    avg = sum(scores) / len(scores)
+                    return max(0.0, min(avg, 1.0))
+        except Exception as e:
+            logger.warning("asr_confidence_extraction_failed", extra={"error": str(e)})
+        return 0.85

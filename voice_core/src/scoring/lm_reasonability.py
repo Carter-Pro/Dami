@@ -1,5 +1,6 @@
 """Language model reasonability scorer via llm-service."""
 import logging
+import re
 
 logger = logging.getLogger(__name__)
 
@@ -26,7 +27,9 @@ def compute_lm_reasonability(text: str, llm_service_url: str = "http://localhost
         )
         if resp.status_code == 200:
             content = resp.json()["choices"][0]["message"]["content"].strip()
-            return max(0.0, min(float(content), 1.0))
+            match = re.search(r"(\d+\.?\d*)", content)
+            if match:
+                return max(0.0, min(float(match.group(1)), 1.0))
     except Exception as e:
         logger.warning("lm_reasonability_failed", extra={"error": str(e)})
-    return 0.75
+    return 0.5

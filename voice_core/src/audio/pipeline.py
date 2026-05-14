@@ -32,7 +32,7 @@ class AudioPipeline:
     def read_chunk(self) -> list[float]:
         raw = self.audio_in.read()
         count = len(raw) // 2
-        return list(struct.unpack(f"<{count}h", raw[: count * 2]))
+        return [v / 32768.0 for v in struct.unpack(f"<{count}h", raw[: count * 2])]
 
     def play_tts_chunk(self, chunk: bytes) -> None:
         self._tts_playing = True

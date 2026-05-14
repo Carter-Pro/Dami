@@ -27,6 +27,7 @@ class KeywordSpotter:
         self._spotter: Any = None
         self._stream: Any = None
         self._loaded = False
+        self._consecutive_detections: int = 0
 
     def load(self) -> None:
         try:
@@ -81,12 +82,18 @@ class KeywordSpotter:
             result = self._spotter.get_result(self._stream)
             if result and str(result).strip():
                 self._spotter.reset_stream(self._stream)
-                logger.info("kws_detected", extra={"keyword": str(result)})
-                return True, 1.0
+                self._consecutive_detections += 1
+                confidence = min(self._consecutive_detections * 0.25 + 0.25, 1.0)
+                logger.info("kws_detected", extra={"keyword": str(result), "confidence": round(confidence, 3)})
+                return True, confidence
+            else:
+                self._consecutive_detections = max(self._consecutive_detections - 1, 0)
         except Exception as e:
             logger.warning("kws_detect_error", extra={"error": str(e)})
+        self._consecutive_detections = max(self._consecutive_detections - 1, 0)
         return False, 0.0
 
     def reset(self) -> None:
+        self._consecutive_detections = 0
         if self._spotter:
             self._stream = self._spotter.create_stream()

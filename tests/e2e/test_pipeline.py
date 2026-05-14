@@ -17,6 +17,8 @@ from voice_core.src.conversation.orchestrator import ConversationOrchestrator
 from voice_core.src.conversation.state_machine import State
 
 
+@pytest.mark.model
+@pytest.mark.e2e
 class TestKeywordSpottingAPI:
     """KWS model loading, stream lifecycle, and detection tests."""
 
@@ -104,6 +106,7 @@ class TestKeywordSpottingAPI:
         assert detections == 0, f"Chat phrase triggered {detections} false detections"
 
 
+@pytest.mark.e2e
 class TestKeywordsFile:
     """Verify keywords.txt file contents."""
 
@@ -123,6 +126,7 @@ class TestKeywordsFile:
         assert len(lines) >= 3, f"Expected >=3 keywords, got {len(lines)}: {lines}"
 
 
+@pytest.mark.model
 class TestNoiseRobustness:
     """Noise and false positive tests."""
 
@@ -145,6 +149,7 @@ class TestNoiseRobustness:
         assert rate < 0.05, f"Noise false positive rate {rate:.1%} exceeds 5%"
 
 
+@pytest.mark.e2e
 class TestMockInfrastructure:
     """Verify mock audio components work correctly."""
 

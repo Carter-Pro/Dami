@@ -38,6 +38,7 @@ class ConversationOrchestrator:
         self._correction_hook: callable | None = None
         self._intent_hook: callable | None = None
         self._loop_count = 0
+        self._running = False
 
     def set_correction_hook(self, hook: callable) -> None:
         self._correction_hook = hook
@@ -47,7 +48,7 @@ class ConversationOrchestrator:
 
     def run_loop(self) -> None:
         logger.debug("run_loop_started")
-        while True:
+        while self._running:
             self._loop_count += 1
             samples = self.pipeline.read_chunk()
 
@@ -133,6 +134,7 @@ class ConversationOrchestrator:
         self.state_machine.transition(State.IDLE)
 
     def stop(self) -> None:
+        self._running = False
         self.asr.reset()
         self.vad.reset()
         self.guard.reset()

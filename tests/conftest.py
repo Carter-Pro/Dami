@@ -122,25 +122,16 @@ def loaded_models():
 
 def run_orchestrator_for(orch, seconds: float) -> None:
     """Run orchestrator loop in a daemon thread for N seconds, then stop."""
-    stop_event = threading.Event()
+    orch._running = True
 
     def _run():
-        # We can't easily interrupt run_loop, so run a timed wrapper
-        start = time.time()
-        while not stop_event.is_set() and (time.time() - start) < seconds:
-            try:
-                samples = orch.pipeline.read_chunk()
-                if orch.state_machine.current.value == 1:  # IDLE
-                    detected, _ = orch.kws.detect(samples)
-                    if detected:
-                        orch.pipeline.stop_tts()
-                time.sleep(0.01)
-            except Exception as e:
-                logger.warning("orchestrator_error", extra={"error": str(e)})
-                break
+        try:
+            orch.run_loop()
+        except Exception as e:
+            logger.warning("orchestrator_run_error", extra={"error": str(e)})
 
     t = threading.Thread(target=_run, daemon=True)
     t.start()
     time.sleep(seconds)
-    stop_event.set()
+    orch.stop()
     t.join(timeout=2)

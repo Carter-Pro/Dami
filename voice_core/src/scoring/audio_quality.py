@@ -3,11 +3,24 @@ from __future__ import annotations
 import math
 from enum import Enum
 
+_noise_floor_rms: float = 0.0
+
 
 class NoiseLevel(Enum):
     QUIET = "quiet"
     MODERATE = "moderate"
     LOUD = "loud"
+
+
+def calibrate_noise_floor(samples: list[float]) -> None:
+    """Calibrate background noise floor from idle audio samples."""
+    global _noise_floor_rms
+    if not samples:
+        return
+    n = len(samples)
+    mean_val = sum(samples) / n
+    variance = sum((s - mean_val) ** 2 for s in samples) / n
+    _noise_floor_rms = math.sqrt(variance) if variance > 0 else 0.0
 
 
 def estimate_audio_quality(samples: list[float]) -> dict[str, float | str]:
@@ -18,7 +31,13 @@ def estimate_audio_quality(samples: list[float]) -> dict[str, float | str]:
     variance = sum((s - mean_val) ** 2 for s in samples) / n
     rms = math.sqrt(variance) if variance > 0 else 0.0
 
-    snr_db = 20 * math.log10(rms / 32768.0) + 96 if rms > 0 else 0.0
+    # Use calibrated noise floor for real SNR, fall back to pseudo-SNR
+    if rms <= 0:
+        snr_db = 0.0
+    elif _noise_floor_rms > 0:
+        snr_db = 20 * math.log10(rms / _noise_floor_rms)
+    else:
+        snr_db = 20 * math.log10(rms / 32768.0) + 96
     snr_db = max(0.0, min(snr_db, 60.0))
 
     if snr_db > 30:

@@ -16,4 +16,16 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8", "pytest-asyncio>=0.23"]
+dev = ["pytest>=8", "pytest-asyncio>=0.23", "pytest-cov>=5"]
+
+[tool.pytest.ini_options]
+testpaths = ["../../tests"]
+pythonpath = ["."]
+markers = [
+    "slow: tests that take a long time to run",
+    "model: tests that require sherpa-onnx models",
+    "e2e: end-to-end pipeline tests",
+    "integration: cross-module integration tests",
+    "benchmark: performance benchmark tests",
+]
+addopts = "-v --tb=short"

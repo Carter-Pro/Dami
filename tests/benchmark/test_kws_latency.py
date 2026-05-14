@@ -10,10 +10,12 @@ WAKE_FILES = ["wake_dami.wav", "wake_nihao.wav", "wake_xiaoai.wav"]
 NO_WAKE_FILES = ["no_wake_weather.wav", "no_wake_chat.wav"]
 
 
+@pytest.mark.model
+@pytest.mark.benchmark
 class TestKWSLatency:
     """Verify SC-001: KWS detection latency < 300ms."""
 
-    def test_kws_model_loading_time(self):
+    def test_kws_model_loading_time(self, benchmark_results):
         """KWS model should load within reasonable time."""
         from voice_core.src.kws.spotter import KeywordSpotter
         start = time.perf_counter()
@@ -21,6 +23,7 @@ class TestKWSLatency:
         spotter.load()
         elapsed = time.perf_counter() - start
 
+        benchmark_results["kws_load_time_sec"] = round(elapsed, 3)
         if spotter.is_loaded:
             assert elapsed < 10.0, f"KWS model load took {elapsed:.2f}s (> 10s threshold)"
         else:
