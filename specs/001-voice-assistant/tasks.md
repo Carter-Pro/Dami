@@ -32,7 +32,7 @@ Based on plan.md project structure: `voice_core/`, `llm_service/`, `dashboard_ap
 - [x] T006 [P] Initialize Node project at desktop/ with package.json (dependencies: electron, menubar)
 - [x] T007 [P] Create shared TypeScript types in shared/types/ (conversation.ts, hotword.ts, plugin.ts, system-status.ts)
 - [x] T008 Create models download script at scripts/download_models.py (sherpa-onnx models, llama.cpp GGUF)
-- [x] T009 [P] Create project-wide .env.example with DEEPSEEK_API_KEY placeholder
+- [ ] T009 [P] Create project-wide .env.example with DEEPSEEK_API_KEY placeholder
 - [x] T010 [P] Configure logging format across all Python packages in voice_core/src/config/logging.py
 
 ---
@@ -190,8 +190,8 @@ Based on plan.md project structure: `voice_core/`, `llm_service/`, `dashboard_ap
 - [x] T081 [P] Implement conversation data encryption (AES-256) in voice_core/src/storage/encryption.py
 - [x] T082 Create end-to-end integration test script in tests/integration/test_full_pipeline.py (mock mic → KWS → ASR → scoring → correction → TTS)
 - [x] T083 [P] Create plugin sandbox security test in tests/security/test_sandbox.py (verify filesystem/network isolation per SC-009)
-- [x] T084 Run quickstart.md validation: follow all setup steps from scratch on clean macOS
-- [x] T085 Performance profiling: verify SC-001 (KWS <300ms), SC-002 (e2e <8s), SC-004 (idle CPU <5%), SC-005 (active CPU <50%)
+- [ ] T084 Run quickstart.md validation: follow all setup steps from scratch on clean macOS
+- [ ] T085 Performance profiling: verify SC-001 (KWS <300ms), SC-002 (e2e <8s), SC-004 (idle CPU <5%), SC-005 (active CPU <50%)
 
 ---
 
