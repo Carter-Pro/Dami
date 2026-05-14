@@ -1,3 +1,4 @@
+from __future__ import annotations
 """Plugin permission checker: whitelist enforcement."""
 import logging
 

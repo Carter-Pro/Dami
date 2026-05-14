@@ -1,3 +1,4 @@
+from __future__ import annotations
 """Plugin storage repository for CRUD and toggle operations."""
 import json
 from typing import Any

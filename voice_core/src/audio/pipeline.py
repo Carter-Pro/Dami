@@ -1,3 +1,4 @@
+from __future__ import annotations
 """Audio pipeline manager: coordinate mic→KWS→ASR→TTS with barge-in support."""
 import logging
 from typing import TYPE_CHECKING

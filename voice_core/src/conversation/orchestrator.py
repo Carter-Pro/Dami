@@ -1,3 +1,4 @@
+from __future__ import annotations
 """Conversation orchestrator: wire KWS→VAD→ASR→state machine→TTS pipeline."""
 import logging
 import time

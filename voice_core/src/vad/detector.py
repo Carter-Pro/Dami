@@ -1,3 +1,4 @@
+from __future__ import annotations
 """Voice activity detection wrapper using sherpa-onnx Silero VAD."""
 import logging
 from enum import Enum

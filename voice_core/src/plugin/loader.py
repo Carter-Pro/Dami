@@ -1,3 +1,4 @@
+from __future__ import annotations
 """Plugin manifest loader and validator per contracts/plugin-interface.md."""
 import logging
 from pathlib import Path

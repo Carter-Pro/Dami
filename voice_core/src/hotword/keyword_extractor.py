@@ -1,3 +1,4 @@
+from __future__ import annotations
 """jieba keyword extraction with TF-IDF for RSS feed items."""
 import logging
 from collections import Counter

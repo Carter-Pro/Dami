@@ -1,3 +1,4 @@
+from __future__ import annotations
 """Audio device enumeration, selection, and hotplug detection."""
 import logging
 from dataclasses import dataclass

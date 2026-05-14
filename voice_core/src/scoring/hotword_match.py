@@ -1,3 +1,4 @@
+from __future__ import annotations
 """Compute hotword match score from recognition text."""
 import logging
 

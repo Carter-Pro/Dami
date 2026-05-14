@@ -1,3 +1,4 @@
+from __future__ import annotations
 """RSS collection scheduler with configurable interval."""
 import asyncio
 import logging

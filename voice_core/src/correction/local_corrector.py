@@ -1,3 +1,4 @@
+from __future__ import annotations
 """Local LLM correction via llm-service HTTP API."""
 import logging
 

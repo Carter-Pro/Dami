@@ -1,3 +1,4 @@
+from __future__ import annotations
 """Load ~200 preset hotwords (common Chinese words + film/TV names) on first startup."""
 import logging
 

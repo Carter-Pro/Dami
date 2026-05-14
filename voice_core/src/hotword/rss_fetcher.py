@@ -1,3 +1,4 @@
+from __future__ import annotations
 """RSS feed fetcher for weibo/zhihu/douyin hot trends via RSSHub."""
 import logging
 from typing import Any

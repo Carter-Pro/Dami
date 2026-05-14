@@ -1,3 +1,4 @@
+from __future__ import annotations
 """Wake feedback player: TTS custom text or system chime per FR-026."""
 import logging
 from typing import TYPE_CHECKING, Any

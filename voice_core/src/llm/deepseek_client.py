@@ -1,3 +1,4 @@
+from __future__ import annotations
 """Deepseek API chat client with function calling support."""
 import logging
 import os

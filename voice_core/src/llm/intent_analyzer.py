@@ -1,3 +1,4 @@
+from __future__ import annotations
 """Intent analyzer: determine user intent and decide plugin calls via Deepseek."""
 import logging
 from typing import Any

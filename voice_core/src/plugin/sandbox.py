@@ -1,3 +1,4 @@
+from __future__ import annotations
 """Plugin sandbox executor with timeout and memory limit."""
 import json
 import logging

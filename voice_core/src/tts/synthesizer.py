@@ -1,3 +1,4 @@
+from __future__ import annotations
 """Streaming TTS wrapper using sherpa-onnx Matcha-TTS model."""
 import logging
 from pathlib import Path

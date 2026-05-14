@@ -1,3 +1,4 @@
+from __future__ import annotations
 """Reply generator: send user text + plugin result to Deepseek for natural reply."""
 import json
 import logging

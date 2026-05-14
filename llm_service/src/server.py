@@ -1,3 +1,4 @@
+from __future__ import annotations
 """llama.cpp HTTP server wrapper for local LLM inference."""
 import logging
 import subprocess

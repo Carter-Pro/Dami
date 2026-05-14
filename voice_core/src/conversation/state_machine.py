@@ -1,3 +1,4 @@
+from __future__ import annotations
 """Conversation state machine with FR-020 multi-turn support."""
 from enum import Enum, auto
 from typing import Any

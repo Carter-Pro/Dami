@@ -1,3 +1,4 @@
+from __future__ import annotations
 """Process lifecycle management: start/stop/monitor llm-service subprocess."""
 import logging
 import subprocess

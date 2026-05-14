@@ -1,3 +1,4 @@
+from __future__ import annotations
 """Keyword spotting wrapper using sherpa-onnx KWS model.
 
 Uses the Chinese-only WenetSpeech Zipformer model with ppinyin tokens.

@@ -1,3 +1,4 @@
+from __future__ import annotations
 """Graceful shutdown: signal handlers, cleanup."""
 import logging
 import signal

@@ -1,3 +1,4 @@
+from __future__ import annotations
 """Streaming ASR wrapper using sherpa-onnx Zipformer bilingual model."""
 import logging
 from pathlib import Path
