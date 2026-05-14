@@ -6,6 +6,7 @@ and set_intent_hook() respectively.
 """
 from __future__ import annotations
 
+import json
 import logging
 from typing import Any, Callable
 
@@ -72,15 +73,24 @@ def intent_hook_factory(
 
         func_call = result.get("function_call")
         if func_call:
-            plugin_name = func_call["name"]
-            logger.info("plugin_call", extra={"plugin": plugin_name})
-            plugin_result = execute_plugin(
-                plugin_name, {}, {},
-                granted_permissions=["network"],
-            )
-            reply = generate_reply(text, plugin_result, compressed)
+            plugin_name = _resolve_plugin_name(func_call["name"])
+            if plugin_name is None:
+                logger.warning("plugin_name_not_found", extra={
+                    "requested": func_call["name"],
+                })
+                reply = _sanitize_tts_reply(
+                    result.get("reply", "") or generate_reply(text, None, compressed)
+                )
+            else:
+                logger.info("plugin_call", extra={"plugin": plugin_name})
+                args = _parse_function_args(func_call.get("arguments"))
+                plugin_result = execute_plugin(
+                    plugin_name, args, {},
+                    granted_permissions=["network"],
+                )
+                reply = generate_reply(text, plugin_result, compressed)
         else:
-            reply = result.get("reply", "")
+            reply = _sanitize_tts_reply(result.get("reply", ""))
 
         conversation_history.append({"role": "user", "content": text})
         conversation_history.append({"role": "assistant", "content": reply})
@@ -88,3 +98,63 @@ def intent_hook_factory(
         return reply
 
     return intent_hook
+
+
+def _parse_function_args(arguments: Any) -> dict[str, Any]:
+    """Parse function_call arguments from string or dict into a dict."""
+    if isinstance(arguments, dict):
+        return arguments
+    if isinstance(arguments, str):
+        try:
+            parsed = json.loads(arguments)
+            if isinstance(parsed, dict):
+                return parsed
+        except (json.JSONDecodeError, TypeError):
+            pass
+    return {}
+
+
+def _resolve_plugin_name(func_name: str) -> str | None:
+    """Match a function_call name to a known plugin directory.
+
+    Tries exact match first, then a normalised substring match.
+    """
+    from voice_core.src.plugin.loader import list_available
+    available = list_available()
+    if not available:
+        return None
+    if func_name in available:
+        return func_name
+
+    # Normalise: lowercase, strip underscores and hyphens
+    func_norm = func_name.lower().replace("_", "").replace("-", "")
+    for name in available:
+        name_norm = name.lower().replace("_", "").replace("-", "")
+        if func_norm == name_norm:
+            return name
+        if name_norm in func_norm or func_norm in name_norm:
+            logger.info("plugin_name_fuzzy_matched", extra={
+                "requested": func_name,
+                "matched": name,
+            })
+            return name
+    return None
+
+
+def _sanitize_tts_reply(reply: str) -> str:
+    """Guard against JSON/code leaking into TTS and causing OOV failures.
+
+    Chinese TTS models (Matcha-TTS zh) cannot tokenise English words,
+    JSON keys, or code symbols.  If the reply looks like structured data
+    instead of natural Chinese text, return a safe fallback.
+    """
+    stripped = reply.strip()
+    if not stripped:
+        return "抱歉，我暂时无法回复。"
+    # Detect raw JSON / code blocks
+    if stripped.startswith("{") or stripped.startswith("```"):
+        logger.warning("tts_reply_detected_as_structured_data", extra={
+            "preview": stripped[:120],
+        })
+        return "抱歉，我暂时无法理解这个问题，请换一种方式描述。"
+    return reply

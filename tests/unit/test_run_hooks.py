@@ -12,7 +12,12 @@ from unittest.mock import patch
 import pytest
 
 from voice_core.src.correction.dispatcher import CorrectionMethod
-from voice_core.src.conversation.hooks import correction_hook_factory, intent_hook_factory
+from voice_core.src.conversation.hooks import (
+    correction_hook_factory,
+    intent_hook_factory,
+    _parse_function_args,
+    _sanitize_tts_reply,
+)
 
 
 class TestCorrectionHookFactory:
@@ -129,6 +134,9 @@ class TestIntentHookFactory:
 
     def test_plugin_dispatch_when_function_call(self):
         with patch(
+            "voice_core.src.plugin.loader.list_available",
+            return_value=["weather"],
+        ), patch(
             "voice_core.src.llm.intent_analyzer.analyze_intent",
             return_value={"function_call": {"name": "weather"}},
         ), patch(
@@ -204,3 +212,132 @@ class TestIntentHookFactory:
 
         assert call_order == ["compress", "analyze"], \
             f"Expected compress before analyze, got {call_order}"
+
+    def test_plugin_dispatch_passes_parsed_arguments(self):
+        """Verify function_call arguments are parsed and passed to execute_plugin."""
+        with patch(
+            "voice_core.src.llm.intent_analyzer.analyze_intent",
+            return_value={"function_call": {"name": "weather", "arguments": '{"city": "杭州"}'}},
+        ), patch(
+            "voice_core.src.plugin.sandbox.execute_plugin",
+            return_value={"status": "done", "result": {"city": "杭州"}},
+        ) as mock_plugin, patch(
+            "voice_core.src.llm.reply_generator.generate_reply",
+            return_value="杭州今天晴朗",
+        ):
+            hook = intent_hook_factory()
+            reply = hook("杭州天气")
+        # Verify args were parsed and passed
+        call_args = mock_plugin.call_args
+        assert call_args is not None
+        passed_args = call_args[0][1]  # second positional arg = args dict
+        assert passed_args == {"city": "杭州"}
+        assert reply == "杭州今天晴朗"
+
+    def test_plugin_name_not_found_falls_back(self):
+        """When function_call name has no matching plugin, use llm reply fallback."""
+        with patch(
+            "voice_core.src.plugin.loader.list_available",
+            return_value=["weather"],
+        ), patch(
+            "voice_core.src.llm.intent_analyzer.analyze_intent",
+            return_value={"reply": "", "function_call": {"name": "nonexistent_plugin"}},
+        ), patch(
+            "voice_core.src.llm.reply_generator.generate_reply",
+            return_value="抱歉，该功能不可用",
+        ) as mock_reply:
+            hook = intent_hook_factory()
+            reply = hook("测试")
+        mock_reply.assert_called_once()
+        assert reply == "抱歉，该功能不可用"
+
+    def test_reply_sanitization_rejects_json_content(self):
+        """When analyze_intent returns JSON-looking content without function_call,
+        the content is sanitised before reaching TTS."""
+        json_content = '{"name": "get_current_weather", "arguments": {"location": "杭州"}}'
+        with patch(
+            "voice_core.src.llm.intent_analyzer.analyze_intent",
+            return_value={"reply": json_content},
+        ):
+            hook = intent_hook_factory()
+            reply = hook("今天天气怎么样")
+        # JSON content should be replaced with a Chinese fallback
+        assert "抱歉" in reply
+        assert "{" not in reply
+
+    def test_plugin_dispatch_passes_dict_args(self):
+        """Verify dict arguments are passed through without parsing."""
+        with patch(
+            "voice_core.src.llm.intent_analyzer.analyze_intent",
+            return_value={"function_call": {"name": "weather", "arguments": {"city": "北京"}}},
+        ), patch(
+            "voice_core.src.plugin.sandbox.execute_plugin",
+            return_value={"status": "done", "result": {}},
+        ) as mock_plugin, patch(
+            "voice_core.src.llm.reply_generator.generate_reply",
+            return_value="北京天气",
+        ):
+            hook = intent_hook_factory()
+            reply = hook("北京天气")
+        call_args = mock_plugin.call_args
+        assert call_args[0][1] == {"city": "北京"}
+        assert reply == "北京天气"
+
+
+class TestParseFunctionArgs:
+    """Tests for _parse_function_args helper."""
+
+    def test_parses_json_string(self):
+        result = _parse_function_args('{"city": "杭州", "period": "today"}')
+        assert result == {"city": "杭州", "period": "today"}
+
+    def test_passes_dict_through(self):
+        result = _parse_function_args({"city": "北京"})
+        assert result == {"city": "北京"}
+
+    def test_returns_empty_for_invalid_json(self):
+        result = _parse_function_args("not json")
+        assert result == {}
+
+    def test_returns_empty_for_list(self):
+        result = _parse_function_args([1, 2, 3])
+        assert result == {}
+
+    def test_returns_empty_for_none(self):
+        result = _parse_function_args(None)
+        assert result == {}
+
+    def test_returns_empty_for_empty_string(self):
+        result = _parse_function_args("")
+        assert result == {}
+
+
+class TestSanitizeTtsReply:
+    """Tests for _sanitize_tts_reply helper."""
+
+    def test_passes_chinese_text(self):
+        result = _sanitize_tts_reply("今天天气很好，适合出门散步。")
+        assert result == "今天天气很好，适合出门散步。"
+
+    def test_rejects_json_object(self):
+        result = _sanitize_tts_reply('{"name": "weather", "arguments": {}}')
+        assert "抱歉" in result
+        assert "{" not in result
+
+    def test_rejects_code_block(self):
+        result = _sanitize_tts_reply("```json\n{}\n```")
+        assert "抱歉" in result
+        assert "```" not in result
+
+    def test_returns_fallback_for_empty_string(self):
+        result = _sanitize_tts_reply("")
+        assert "抱歉" in result
+
+    def test_returns_fallback_for_whitespace_only(self):
+        result = _sanitize_tts_reply("   ")
+        assert "抱歉" in result
+
+    def test_passes_chinese_with_punctuation(self):
+        result = _sanitize_tts_reply("杭州今天晴朗，温度22°C，湿度45%。")
+        assert "杭州" in result
+        assert "°C" in result
