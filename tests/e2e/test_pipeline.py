@@ -18,26 +18,55 @@ from voice_core.src.conversation.state_machine import State
 
 
 class TestKeywordSpottingAPI:
-    """KWS model loading, stream lifecycle, and basic API tests."""
+    """KWS model loading, stream lifecycle, and detection tests."""
 
     def test_kws_loads_and_creates_stream(self, loaded_models):
-        """KWS model loads and can create a stream."""
         kws = loaded_models["kws"]
         assert kws.is_loaded
         assert kws._stream is not None
 
-    def test_kws_processes_silence_without_crash(self, loaded_models):
-        """KWS handles silence input gracefully."""
+    def test_kws_ignores_silence(self, loaded_models):
         kws = loaded_models["kws"]
         kws.reset()
         silence = [0.0] * 512
         for _ in range(10):
             detected, _ = kws.detect(silence)
-        # Silence should not trigger detection
         assert not detected
 
+    def test_kws_detects_default_wake(self, loaded_models):
+        """'大米大米' should trigger KWS detection."""
+        kws = loaded_models["kws"]
+        kws.reset()
+        detections = _feed_wav_streaming(kws, "wake_dami.wav")
+        assert detections > 0, "KWS should detect '大米大米'"
+
+    def test_kws_detects_alt_wake(self, loaded_models):
+        """'你好助手' should trigger KWS."""
+        kws = loaded_models["kws"]
+        kws.reset()
+        detections = _feed_wav_streaming(kws, "wake_nihao.wav")
+        assert detections > 0, "KWS should detect '你好助手'"
+
+    def test_kws_detects_second_alt_wake(self, loaded_models):
+        """'小助手小助手' should trigger KWS."""
+        kws = loaded_models["kws"]
+        kws.reset()
+        detections = _feed_wav_streaming(kws, "wake_xiaoai.wav")
+        assert detections > 0, "KWS should detect '小助手小助手'"
+
+    def test_kws_ignores_non_wake(self, loaded_models):
+        kws = loaded_models["kws"]
+        kws.reset()
+        detections = _feed_wav_streaming(kws, "no_wake_weather.wav")
+        assert detections == 0, f"Non-wake phrase triggered {detections} false positives"
+
+    def test_kws_ignores_chat(self, loaded_models):
+        kws = loaded_models["kws"]
+        kws.reset()
+        detections = _feed_wav_streaming(kws, "no_wake_chat.wav")
+        assert detections == 0, f"Chat phrase triggered {detections} false positives"
+
     def test_kws_processes_sine_wave_without_crash(self, loaded_models):
-        """KWS handles audio input without crashing."""
         kws = loaded_models["kws"]
         kws.reset()
         import math
@@ -177,6 +206,28 @@ def _read_all(mock: MockAudioStream) -> list[float]:
         except struct.error:
             break
     return samples
+
+
+def _feed_wav_streaming(kws, filename: str, chunk_ms: int = 100) -> int:
+    """Feed a WAV file through streaming KWS, return detection count."""
+    import numpy as np
+    import soundfile as sf
+    audio, sr = sf.read(f"tests/fixtures/{filename}", dtype="float32")
+    if audio.ndim > 1:
+        audio = audio.mean(axis=1)
+    peak = abs(audio).max()
+    if peak > 0:
+        audio = audio / peak * 0.95
+    chunk_size = int(chunk_ms / 1000 * sr)
+    detections = 0
+    for i in range(0, len(audio), chunk_size):
+        chunk = audio[i : i + chunk_size].astype(np.float32)
+        if len(chunk) < chunk_size:
+            chunk = np.pad(chunk, (0, chunk_size - len(chunk)))
+        detected, _ = kws.detect(list(chunk), sample_rate=sr)
+        if detected:
+            detections += 1
+    return detections
 
 
 def _make_orchestrator(models: dict, wavs: list[str]) -> ConversationOrchestrator:

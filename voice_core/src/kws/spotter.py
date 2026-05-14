@@ -1,4 +1,9 @@
-"""Keyword spotting wrapper using sherpa-onnx KWS model (streaming API)."""
+"""Keyword spotting wrapper using sherpa-onnx KWS model.
+
+Uses the Chinese-only WenetSpeech Zipformer model with ppinyin tokens.
+Streaming detection: accept_waveform per chunk → decode_stream → get_result.
+No input_finished() needed — the model continuously processes the audio stream.
+"""
 import logging
 from pathlib import Path
 from typing import Any
@@ -24,7 +29,7 @@ class KeywordSpotter:
             import sherpa_onnx
 
             cfg = get_config("kws")
-            base = Path(cfg.get("model_dir", str(MODEL_BASE / "kws")))
+            base = Path(cfg.get("model_dir", str(MODEL_BASE / "kws_zh")))
             self._spotter = sherpa_onnx.KeywordSpotter(
                 tokens=str(base / "tokens.txt"),
                 encoder=str(base / "encoder.onnx"),
@@ -44,15 +49,25 @@ class KeywordSpotter:
     def is_loaded(self) -> bool:
         return self._loaded
 
-    def detect(self, samples: list[float]) -> tuple[bool, float]:
+    def detect(self, samples: list[float], sample_rate: int = 16000) -> tuple[bool, float]:
+        """Feed audio chunk to streaming KWS. Returns (detected, confidence).
+
+        Call this per microphone chunk. The model continuously processes the
+        audio stream; get_result returns non-empty when a keyword is spotted.
+        """
         if not self._loaded or not self._stream:
             return False, 0.0
+        import numpy as np
+
         try:
-            self._stream.accept_waveform(sample_rate=16000, waveform=samples)
+            arr = np.array(samples, dtype=np.float32)
+            self._stream.accept_waveform(sample_rate, arr)
             while self._spotter.is_ready(self._stream):
                 self._spotter.decode_stream(self._stream)
             result = self._spotter.get_result(self._stream)
-            if result and hasattr(result, "keyword") and result.keyword:
+            if result and str(result).strip():
+                self._spotter.reset_stream(self._stream)
+                logger.info("kws_detected", extra={"keyword": str(result)})
                 return True, 1.0
         except Exception as e:
             logger.warning("kws_detect_error", extra={"error": str(e)})
