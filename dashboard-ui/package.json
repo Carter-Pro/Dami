@@ -9,16 +9,17 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@tanstack/react-query": "^5.40",
     "react": "^19.0",
     "react-dom": "^19.0",
-    "@tanstack/react-query": "^5.40"
+    "react-router-dom": "^7.15.0"
   },
   "devDependencies": {
     "@types/react": "^19.0",
     "@types/react-dom": "^19.0",
+    "@vitejs/plugin-react": "^4.3",
     "typescript": "^5.5",
     "vite": "^6.0",
-    "@vitejs/plugin-react": "^4.3",
     "vitest": "^3.0"
   }
 }

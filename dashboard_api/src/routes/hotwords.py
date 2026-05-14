@@ -1,5 +1,7 @@
 from __future__ import annotations
 """Dashboard hotword routes."""
+from typing import Optional
+
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
@@ -10,7 +12,7 @@ router = APIRouter()
 
 class AddHotwordRequest(BaseModel):
     text: str
-    pinyin: str | None = None
+    pinyin: Optional[str] = None
     weight: float = 0.5
 
 

@@ -2,10 +2,11 @@
   "name": "desktop",
   "version": "0.1.0",
   "private": true,
-  "main": "src/main/main.js",
+  "main": "dist/main/main.js",
   "scripts": {
-    "dev": "electron .",
-    "build": "electron-builder"
+    "compile": "tsc",
+    "dev": "npm run compile && electron .",
+    "build": "npm run compile && electron-builder"
   },
   "dependencies": {
     "electron": "^33.0",

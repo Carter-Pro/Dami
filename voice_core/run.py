@@ -25,6 +25,7 @@ from voice_core.src.llm.reply_generator import generate_reply
 from voice_core.src.llm.offline_handler import handle_offline
 from voice_core.src.plugin.sandbox import execute_plugin
 from voice_core.src.scoring.scorer import compute_confidence
+from voice_core.src.conversation.summarizer import compress_history
 
 logger = logging.getLogger("voice_assistant")
 
@@ -82,9 +83,16 @@ def main() -> None:
 
     orchestrator.set_correction_hook(correction_hook)
 
-    # Wire intent hook (with plugin dispatch)
+    # Wire intent hook (with plugin dispatch and history compression)
+    conversation_history: list[dict[str, str]] = []
+
     def intent_hook(text: str) -> str:
-        result = analyze_intent(text)
+        nonlocal conversation_history
+
+        # Compress history if too large before sending to LLM
+        compressed = compress_history(conversation_history)
+
+        result = analyze_intent(text, compressed)
         if result is None:
             return handle_offline()
 
@@ -93,8 +101,15 @@ def main() -> None:
             plugin_name = func_call["name"]
             logger.info("plugin_call", extra={"plugin": plugin_name})
             plugin_result = execute_plugin(plugin_name, {}, {}, granted_permissions=["network"])
-            return generate_reply(text, plugin_result)
-        return result.get("reply", "")
+            reply = generate_reply(text, plugin_result, compressed)
+        else:
+            reply = result.get("reply", "")
+
+        # Append this turn to history
+        conversation_history.append({"role": "user", "content": text})
+        conversation_history.append({"role": "assistant", "content": reply})
+
+        return reply
 
     orchestrator.set_intent_hook(intent_hook)
 

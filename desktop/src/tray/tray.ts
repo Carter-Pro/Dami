@@ -1,4 +1,5 @@
-import { Tray, Menu, nativeImage, shell } from 'electron'
+import { Tray, nativeImage } from 'electron'
+import { createMenu } from './menu'
 
 let tray: Tray | null = null
 
@@ -13,23 +14,12 @@ const STATES: Record<string, string> = {
 export function createTray() {
   tray = new Tray(nativeImage.createEmpty())
   tray.setTitle(STATES.idle)
-  updateMenu('idle')
+  createMenu(tray, 'idle')
 }
 
 export function updateTrayState(state: string) {
   if (tray) {
     tray.setTitle(STATES[state] || STATES.idle)
+    createMenu(tray, state)
   }
-}
-
-function updateMenu(state: string) {
-  if (!tray) return
-  const contextMenu = Menu.buildFromTemplate([
-    { label: `状态: ${state}`, enabled: false },
-    { type: 'separator' },
-    { label: '打开 Dashboard', click: () => { shell.openExternal('http://localhost:5173') } },
-    { type: 'separator' },
-    { label: '退出语音助手', role: 'quit' },
-  ])
-  tray.setContextMenu(contextMenu)
 }
