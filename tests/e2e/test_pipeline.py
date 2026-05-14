@@ -220,9 +220,6 @@ def _feed_wav_streaming(kws, filename: str, chunk_ms: int = 100) -> int:
     audio, sr = sf.read(f"tests/fixtures/{filename}", dtype="float32")
     if audio.ndim > 1:
         audio = audio.mean(axis=1)
-    peak = abs(audio).max()
-    if peak > 0:
-        audio = audio / peak * 0.95
     chunk_size = int(chunk_ms / 1000 * sr)
     detections = 0
     for i in range(0, len(audio), chunk_size):

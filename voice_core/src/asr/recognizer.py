@@ -60,7 +60,8 @@ class StreamingASR:
             self._stream.accept_waveform(sample_rate=self.sample_rate, waveform=samples)
             while self._recognizer.is_ready(self._stream):
                 self._recognizer.decode_stream(self._stream)
-            self._intermediate_text = self._recognizer.get_result(self._stream).text
+            result = self._recognizer.get_result(self._stream)
+            self._intermediate_text = result if isinstance(result, str) else getattr(result, "text", "")
             return self._intermediate_text
         except Exception as e:
             logger.warning("asr_error", extra={"error": str(e)})
@@ -75,7 +76,7 @@ class StreamingASR:
             while self._recognizer.is_ready(self._stream):
                 self._recognizer.decode_stream(self._stream)
             result = self._recognizer.get_result(self._stream)
-            text = result.text if hasattr(result, "text") else ""
+            text = result if isinstance(result, str) else (result.text if hasattr(result, "text") else "")
             confidence = self._extract_confidence(result) if text else 0.0
             return (text, confidence)
         except Exception:

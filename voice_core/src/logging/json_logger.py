@@ -5,6 +5,15 @@ import sys
 import time as time_module
 from datetime import datetime, timezone
 
+# Standard LogRecord attributes — anything injected via extra= will NOT be in this set.
+_STANDARD_RECORD_KEYS = frozenset({
+    "args", "asctime", "created", "exc_info", "exc_text",
+    "filename", "funcName", "levelname", "levelno", "lineno",
+    "module", "msecs", "msg", "message", "name", "pathname",
+    "process", "processName", "relativeCreated", "stack_info",
+    "thread", "threadName",
+})
+
 
 class JSONFormatter(logging.Formatter):
     def format(self, record: logging.LogRecord) -> str:
@@ -14,6 +23,11 @@ class JSONFormatter(logging.Formatter):
             "name": record.name,
             "msg": record.getMessage(),
         }
+        # Capture extra= kwargs injected by standard logging.Logger methods
+        for key, value in record.__dict__.items():
+            if key not in _STANDARD_RECORD_KEYS:
+                entry[key] = value
+        # Backward-compat: explicit record.extra_args overrides auto-extracted keys
         if hasattr(record, "extra_args"):
             entry.update(getattr(record, "extra_args"))
         if record.exc_info and record.exc_info[1]:

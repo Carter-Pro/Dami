@@ -30,18 +30,26 @@ class AudioInputStream:
                 blocksize=self.chunk_size,
             )
             self._stream.start()
-            logger.debug("audio_input_opened", extra={"device": self.device_index, "sr": self.sample_rate})
+            logger.info("audio_input_opened", extra={"device": self.device_index, "sr": self.sample_rate})
         except Exception as e:
             logger.warning("audio_input_open_failed", extra={"device": self.device_index, "error": str(e)})
             self._stream = None
 
     _read_count = 0
+    _warn_threshold = 0  # Next read count at which to emit a warning
 
     def read(self) -> bytes:
         if self._stream is None:
             AudioInputStream._read_count += 1
-            if AudioInputStream._read_count == 1:
-                logger.debug("audio_input_stream_none_fallback")
+            count = AudioInputStream._read_count
+            # Emit warnings at logarithmically-spaced intervals
+            if count > AudioInputStream._warn_threshold:
+                if count == 1:
+                    logger.warning("audio_input_stream_none_fallback")
+                else:
+                    logger.warning("audio_input_stream_none_persists", extra={"count": count})
+                # Next threshold: double the current, minimum step of 1
+                AudioInputStream._warn_threshold = max(count * 2, count + 1)
             return b"\x00" * (self.chunk_size * 2)
         AudioInputStream._read_count += 1
         data, _ = self._stream.read(self.chunk_size)

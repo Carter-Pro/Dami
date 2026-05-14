@@ -95,6 +95,32 @@ class TestFullStateCycle:
         assert len(asr_errors) == 0, \
             f"ASR accept_waveform crashed {len(asr_errors)} times: {asr_errors[:5]}"
 
+    def test_kws_detects_wake_through_full_signal_chain(self, loaded_models):
+        """KWS detects wake word through MockAudioStream → Pipeline → kws.detect() chain."""
+        orch, mock_in, _ = _make_orch_with_mock_audio(
+            loaded_models, ["wake_dami.wav"], gap_sec=0,
+        )
+        orch.set_intent_hook(lambda text: "")
+
+        # Wrap kws.detect to count actual True detections
+        detect_results = []
+        original_detect = orch.kws.detect
+
+        def tracking_detect(samples):
+            detected, conf = original_detect(samples)
+            if detected:
+                detect_results.append(conf)
+            return detected, conf
+
+        orch.kws.detect = tracking_detect
+
+        run_orchestrator_for(orch, seconds=8.0)
+
+        assert len(detect_results) > 0, \
+            f"KWS did not detect wake word through full signal chain. " \
+            f"Audio data length: {len(mock_in._data)} bytes, " \
+            f"loop iterations: {orch._loop_count}"
+
 
 @pytest.mark.model
 @pytest.mark.e2e

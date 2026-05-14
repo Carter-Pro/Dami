@@ -123,15 +123,19 @@ def loaded_models():
 def run_orchestrator_for(orch, seconds: float) -> None:
     """Run orchestrator loop in a daemon thread for N seconds, then stop."""
     orch._running = True
+    _error: Exception | None = None
 
     def _run():
+        nonlocal _error
         try:
             orch.run_loop()
         except Exception as e:
-            logger.warning("orchestrator_run_error", extra={"error": str(e)})
+            _error = e
 
     t = threading.Thread(target=_run, daemon=True)
     t.start()
     time.sleep(seconds)
     orch.stop()
     t.join(timeout=2)
+    if _error is not None:
+        raise AssertionError(f"Orchestrator loop crashed: {_error}") from _error
