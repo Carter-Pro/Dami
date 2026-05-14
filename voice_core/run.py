@@ -15,6 +15,7 @@ from voice_core.src.kws.spotter import KeywordSpotter
 from voice_core.src.vad.detector import VADDetector
 from voice_core.src.asr.recognizer import StreamingASR
 from voice_core.src.tts.synthesizer import StreamingTTS
+from voice_core.src.audio.devices import get_default_input_index, get_default_output_index
 from voice_core.src.audio.stream import AudioInputStream, AudioOutputStream
 from voice_core.src.audio.pipeline import AudioPipeline
 from voice_core.src.conversation.orchestrator import ConversationOrchestrator
@@ -57,9 +58,13 @@ def main() -> None:
     print(f"  ASR: {'loaded' if asr.is_loaded else 'FAILED'}")
     print(f"  TTS: {'loaded' if tts.is_loaded else 'FAILED'}")
 
-    # Audio devices
-    audio_in = AudioInputStream(device_index=0, sample_rate=16000)
-    audio_out = AudioOutputStream(device_index=0, sample_rate=22050)
+    # Audio devices (auto-detect defaults)
+    in_idx = get_default_input_index()
+    out_idx = get_default_output_index()
+    print(f"  Audio input: device {in_idx}")
+    print(f"  Audio output: device {out_idx}")
+    audio_in = AudioInputStream(device_index=in_idx, sample_rate=16000)
+    audio_out = AudioOutputStream(device_index=out_idx, sample_rate=22050)
     audio_in.open()
     audio_out.open()
 

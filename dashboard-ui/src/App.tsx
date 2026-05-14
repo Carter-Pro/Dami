@@ -4,6 +4,7 @@ import Navbar from './components/Navbar'
 import Status from './pages/Status'
 import Hotwords from './pages/Hotwords'
 import Conversations from './pages/Conversations'
+import Audio from './pages/Audio'
 import Config from './pages/Config'
 import Plugins from './pages/Plugins'
 
@@ -20,6 +21,7 @@ export default function App() {
               <Route path="/" element={<Status />} />
               <Route path="/hotwords" element={<Hotwords />} />
               <Route path="/conversations" element={<Conversations />} />
+              <Route path="/audio" element={<Audio />} />
               <Route path="/config" element={<Config />} />
               <Route path="/plugins" element={<Plugins />} />
             </Routes>

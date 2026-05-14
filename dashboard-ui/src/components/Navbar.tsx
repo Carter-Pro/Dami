@@ -4,6 +4,7 @@ const navItems = [
   { to: '/', label: '系统状态' },
   { to: '/hotwords', label: '热词管理' },
   { to: '/conversations', label: '对话历史' },
+  { to: '/audio', label: '音频设备' },
   { to: '/config', label: '系统配置' },
   { to: '/plugins', label: '插件管理' },
 ]
